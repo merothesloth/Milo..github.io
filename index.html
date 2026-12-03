@@ -23,10 +23,16 @@ href="https://use.typekit.net/kyn3ujw.css">
 <link
 rel="stylesheet"
 href="style.css">
+
+<link rel="preload" as="image" href="images/intro.gif">
+<link rel="preload" as="image" href="images/thumb/art1.jpg">
+<link rel="preload" as="image" href="images/thumb/art2.jpg">
+<link rel="preload" as="image" href="images/thumb/art3.jpg">
+<link rel="preload" as="image" href="images/thumb/art4.jpg">
   
 </head>
 
-<body>
+<body class="is-loading">
 
 
 
@@ -61,7 +67,8 @@ MAIN GALLERY
 <article class="artPiece art1">
 
 <img
-src="images/art1.jpg"
+src="images/thumb/art1.jpg"
+fetchpriority="high"
 alt="Artwork One">
 
 <h2>Clothing Design</h2>
@@ -75,7 +82,8 @@ alt="Artwork One">
 <article class="artPiece art2">
 
 <img
-src="images/art2.jpg"
+src="images/thumb/art2.jpg"
+fetchpriority="high"
 alt="Artwork Two">
 
 <h2>Graphic Design</h2>
@@ -89,7 +97,8 @@ alt="Artwork Two">
 <article class="artPiece art3">
 
 <img
-src="images/art3.jpg"
+src="images/thumb/art3.jpg"
+fetchpriority="high"
 alt="Artwork Three">
 
 <h2>Artwork Three</h2>
@@ -103,7 +112,8 @@ alt="Artwork Three">
 <article class="artPiece art4">
 
 <img
-src="images/art4.jpg"
+src="images/thumb/art4.jpg"
+fetchpriority="high"
 alt="Artwork Four">
 
 <h2>Artwork Four</h2>
@@ -113,6 +123,11 @@ alt="Artwork Four">
 </article>
 
 </section>
+
+<!-- Bottom ticker strip: image is images/ticker.png -->
+<div id="ticker" aria-hidden="true">
+<div class="ticker-track"></div>
+</div>
 
 </main>
 

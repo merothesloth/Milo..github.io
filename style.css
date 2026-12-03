@@ -2037,7 +2037,6 @@ ARGENT PIXEL CF â€” DESCRIPTIONS
 #detailPage #leftColumn {
     min-height: 100vh !important;
     padding-right: clamp(24px, 3vw, 56px) !important;
-    border-right: 1px solid rgba(255, 255, 255, 0.16) !important;
 }
 
 #detailPage #rightColumn {
@@ -2061,7 +2060,6 @@ ARGENT PIXEL CF â€” DESCRIPTIONS
         min-height: auto !important;
         padding-right: 0 !important;
         border-right: 0 !important;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.16) !important;
         padding-bottom: 32px !important;
     }
 
@@ -2107,7 +2105,6 @@ ARGENT PIXEL CF â€” DESCRIPTIONS
         padding: clamp(70px, 8vh, 95px) clamp(24px, 4vw, 60px) !important;
         padding-right: clamp(24px, 3vw, 56px) !important;
         box-sizing: border-box !important;
-        border-right: 1px solid rgba(255, 255, 255, 0.16) !important;
     }
 
     #detailPage #rightColumn {
@@ -2151,3 +2148,272 @@ ARGENT PIXEL CF â€” DESCRIPTIONS
     }
 }
 
+
+
+
+/* ======================================================
+   SMOOTH FIRST LOAD
+   The logo, gallery and ticker stay hidden until their
+   images are ready, then fade in together (script.js).
+====================================================== */
+
+#intro,
+#gallery,
+#ticker {
+    transition: opacity .8s ease, transform .8s cubic-bezier(.22,.61,.36,1);
+}
+
+body.is-loading #intro,
+body.is-loading #gallery,
+body.is-loading #ticker {
+    opacity: 0;
+}
+
+body.is-loading #gallery {
+    transform: translateY(14px);
+}
+
+/* Detail grid images fade in once loaded. */
+#detailPage #rightColumn .artboard {
+    transition: opacity .45s ease !important;
+}
+
+#detailPage #rightColumn .artboard:not(.is-loaded) {
+    opacity: 0 !important;
+    pointer-events: none;
+}
+
+
+
+/* ======================================================
+   BOTTOM TICKER STRIP
+   Artwork: images/ticker.png. It is scaled to the strip
+   height below and repeated end to end. Spec in README.
+====================================================== */
+
+:root {
+    --ticker-height: 48px;
+}
+
+#ticker {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: var(--ticker-height);
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 10;
+}
+
+#ticker.is-missing {
+    display: none;
+}
+
+#ticker .ticker-track {
+    display: flex;
+    width: max-content;
+    height: 100%;
+    will-change: transform;
+}
+
+#ticker .ticker-track img {
+    display: block;
+    flex: none;
+    height: 100%;
+    max-width: none;
+    -webkit-user-drag: none;
+}
+
+/* Keep the artworks clear of the ticker. */
+#gallery {
+    bottom: calc(var(--ticker-height) + clamp(12px, 2vh, 24px));
+}
+
+#galleryPage:has(#ticker.is-missing) #gallery {
+    bottom: clamp(20px, 4vh, 45px);
+}
+
+@media (max-width: 768px) {
+    :root {
+        --ticker-height: 40px;
+    }
+}
+
+
+
+/* ======================================================
+   DETAIL FOCUS VIEW
+   Clicking a detail image: the image fills the right
+   side, the left side shows its title and typed text.
+====================================================== */
+
+#detailPage #rightColumn,
+#detailPage #focusView {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+#detailPage #rightColumn {
+    transition: opacity .35s ease, visibility .35s;
+}
+
+#detailPage #focusView {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    height: 100vh;
+    padding: clamp(30px, 5vh, 60px) clamp(24px, 4vw, 60px);
+    box-sizing: border-box;
+    cursor: zoom-out;
+    outline: none;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .35s ease, visibility .35s;
+}
+
+#detailPage #focusImage {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    transform: scale(.98);
+    transition: transform .45s cubic-bezier(.22,.61,.36,1);
+}
+
+#detailPage.focused #rightColumn {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+#detailPage.focused #focusView {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+#detailPage.focused #focusImage {
+    transform: none;
+}
+
+/* Left side: main artwork info out, detail info in. */
+#detailPage #detailImage,
+#detailPage #detailTitle,
+#detailPage #detailText {
+    transition: opacity .3s ease, visibility .3s;
+}
+
+#detailPage.focused #detailImage,
+#detailPage.focused #detailTitle,
+#detailPage.focused #detailText {
+    opacity: 0;
+    visibility: hidden;
+}
+
+#detailPage #focusInfo {
+    position: absolute;
+    top: 44%;
+    left: clamp(24px, 4vw, 60px);
+    right: clamp(24px, 3vw, 56px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .35s ease .1s, visibility .35s;
+}
+
+#detailPage.focused #focusInfo {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Title sits directly above the text, in the header font. */
+#detailPage #focusTitle {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    margin: 0 0 clamp(12px, 1.4vw, 20px);
+    font-family: "pf-expo", sans-serif;
+    font-weight: 700;
+    font-style: normal;
+    font-size: clamp(24px, 2.2vw, 40px);
+    line-height: 1.15;
+}
+
+/* Typed text, in the same font as the other subtext. */
+#detailPage #detailWorkDescription {
+    max-width: 42ch;
+    max-height: calc(56vh - clamp(70px, 8vh, 95px));
+    margin: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+    color: var(--text);
+    font-family: "argent-pixel-cf", sans-serif;
+    font-weight: 400;
+    font-size: clamp(14px, 1vw, 17px);
+    line-height: 1.7;
+}
+
+#detailPage #detailWorkDescription::-webkit-scrollbar {
+    display: none;
+}
+
+@media (max-width: 700px) {
+    /* Phones: one column, starting below the logo. */
+    #detailPage #detailLayout {
+        grid-template-columns: minmax(0, 1fr) !important;
+        padding-top: 96px !important;
+    }
+
+    #detailPage #rightColumn,
+    #detailPage #focusView {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
+    #detailPage #focusView {
+        display: none;
+        height: auto;
+        padding: 0 0 6vh;
+    }
+
+    #detailPage.focused #rightColumn {
+        display: none !important;
+    }
+
+    #detailPage.focused #focusView {
+        display: flex;
+    }
+
+    #detailPage #focusImage {
+        width: 100%;
+        max-height: none;
+    }
+
+    #detailPage.focused #detailImage,
+    #detailPage.focused #detailTitle,
+    #detailPage.focused #detailText {
+        display: none !important;
+    }
+
+    #detailPage #focusInfo {
+        position: static;
+        display: none;
+    }
+
+    #detailPage.focused #focusInfo {
+        display: block;
+    }
+
+    #detailPage #focusTitle {
+        position: static;
+    }
+
+    #detailPage #detailWorkDescription {
+        max-height: none;
+    }
+}
