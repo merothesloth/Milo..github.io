@@ -1,8 +1,74 @@
 /* ======================================================
-   PORTFOLIO — COMPLETE SCRIPT.JS
-   Preserves homepage gallery behavior and improves the
-   detail-image loader to try common image extensions.
+   PORTFOLIO — SCRIPT.JS
 ====================================================== */
+
+/* ======================================================
+   EDIT HERE: DETAIL IMAGES
+   Which detail images each artwork has, by number.
+   Example: 1: [1, 2, 3] shows images/art1-detail1.jpg,
+   images/art1-detail2.jpg and images/art1-detail3.jpg.
+
+   Fast-loading copies live in images/thumb/ (800px wide,
+   used in the grid) and images/large/ (2000px, used when
+   an image is opened). If a copy is missing, the original
+   in images/ is used instead, so new uploads still work.
+====================================================== */
+const DETAIL_IMAGES = {
+    1: [1, 2, 3, 4, 5, 6, 20, 21],
+    2: [1, 4, 8, 9, 10, 11, 12, 14, 17, 19, 22, 27, 29, 30, 31, 33],
+    3: [1, 2],
+    4: []
+};
+
+/* ======================================================
+   EDIT HERE: TITLE AND DESCRIPTION FOR EACH DETAIL IMAGE
+   The key is "ARTWORK NUMBER-DETAIL IMAGE NUMBER".
+   Example: "1-2" is images/art1-detail2.jpg
+   Shown on the left when the image is clicked: the title
+   in the header font, the text typed out underneath.
+   Leave either one as "" if you don't want it.
+====================================================== */
+const DETAIL_INFO = {
+    "1-1":  { title: "", text: "flower inspired amazing cool stuff" },
+    "1-2":  { title: "", text: "" },
+    "1-3":  { title: "", text: "" },
+    "1-4":  { title: "", text: "" },
+    "1-5":  { title: "", text: "" },
+    "1-6":  { title: "", text: "" },
+    "1-20": { title: "", text: "" },
+    "1-21": { title: "", text: "" },
+
+    "2-1":  { title: "", text: "" },
+    "2-4":  { title: "", text: "" },
+    "2-8":  { title: "", text: "" },
+    "2-9":  { title: "", text: "" },
+    "2-10": { title: "", text: "" },
+    "2-11": { title: "", text: "" },
+    "2-12": { title: "", text: "" },
+    "2-14": { title: "", text: "" },
+    "2-17": { title: "", text: "" },
+    "2-19": { title: "", text: "" },
+    "2-22": { title: "", text: "" },
+    "2-27": { title: "", text: "" },
+    "2-29": { title: "", text: "" },
+    "2-30": { title: "", text: "" },
+    "2-31": { title: "", text: "" },
+    "2-33": { title: "", text: "" },
+
+    "3-1":  { title: "", text: "" },
+    "3-2":  { title: "", text: "" }
+};
+
+/* ======================================================
+   EDIT HERE: BOTTOM TICKER STRIP
+   The strip image is images/ticker.png (see README.md).
+   Speed is in pixels per second.
+====================================================== */
+const TICKER_IMAGE = "images/ticker.png";
+const TICKER_SPEED = 60;
+
+const TYPING_SPEED = 24; /* milliseconds per letter */
+
 
 document.addEventListener("DOMContentLoaded", () => {
     const gallery = document.querySelector("#gallery");
@@ -11,302 +77,254 @@ document.addEventListener("DOMContentLoaded", () => {
     const detailImage = document.querySelector("#detailImage");
     const detailTitle = document.querySelector("#detailTitle");
     const detailText = document.querySelector("#detailText");
+    const leftColumn = document.querySelector("#leftColumn");
     const rightColumn = document.querySelector("#rightColumn");
+    const detailLayout = document.querySelector("#detailLayout");
     const introGif = document.querySelector("#introGif");
-    const intro = document.querySelector("#intro");
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let artworkOpen = false;
-    let inspectionOverlay = null;
+    let focusOpen = false;
     let closeArtworkTimer = null;
     let typingTimer = null;
-    let detailWorkDescription = null;
+    let loadToken = 0;
 
-    /* Add a separate description area beneath the main artwork text. */
-    const leftColumn = document.querySelector("#leftColumn");
-    if (leftColumn && detailText) {
-        detailWorkDescription = document.createElement("p");
-        detailWorkDescription.id = "detailWorkDescription";
-        detailWorkDescription.setAttribute("aria-live", "polite");
-        detailWorkDescription.setAttribute("aria-atomic", "true");
-        detailWorkDescription.hidden = true;
-        leftColumn.appendChild(detailWorkDescription);
+    /* --------------------------------------------------
+       IMAGE PATHS
+       Tries the fast copy first, then the original file
+       with each common extension.
+    -------------------------------------------------- */
+    const EXTENSIONS = ["jpg", "jpeg", "png", "webp", "JPG", "JPEG", "PNG"];
+
+    function imageCandidates(baseName, size) {
+        return [
+            `images/${size}/${baseName}.jpg`,
+            ...EXTENSIONS.map(extension => `images/${baseName}.${extension}`)
+        ];
     }
 
-    function typeDetailDescription(text) {
-        if (!detailWorkDescription) return;
+    /* Sets img.src to the first candidate that loads. */
+    function loadWithFallback(image, candidates, onDone) {
+        let index = 0;
+        const handleError = () => {
+            index += 1;
+            if (index < candidates.length) {
+                image.src = candidates[index];
+            } else {
+                image.removeEventListener("error", handleError);
+                if (onDone) onDone(false);
+            }
+        };
+        image.addEventListener("error", handleError);
+        image.addEventListener("load", () => {
+            image.removeEventListener("error", handleError);
+            if (onDone) onDone(true);
+        }, { once: true });
+        image.src = candidates[0];
+    }
 
+    /* --------------------------------------------------
+       FOCUS VIEW ELEMENTS
+       Clicking a detail image shows it large on the
+       right, with its title and typed text on the left.
+    -------------------------------------------------- */
+    const focusInfo = document.createElement("div");
+    focusInfo.id = "focusInfo";
+
+    const focusTitle = document.createElement("h1");
+    focusTitle.id = "focusTitle";
+
+    const focusDescription = document.createElement("p");
+    focusDescription.id = "detailWorkDescription";
+    focusDescription.setAttribute("aria-live", "polite");
+
+    focusInfo.append(focusTitle, focusDescription);
+    leftColumn.appendChild(focusInfo);
+
+    const focusView = document.createElement("div");
+    focusView.id = "focusView";
+    focusView.setAttribute("role", "button");
+    focusView.setAttribute("aria-label", "Close and return to all details");
+    focusView.tabIndex = -1;
+
+    const focusImage = document.createElement("img");
+    focusImage.id = "focusImage";
+    focusImage.alt = "";
+    focusView.appendChild(focusImage);
+    detailLayout.appendChild(focusView);
+
+    focusView.addEventListener("click", closeFocus);
+
+    function typeText(text) {
         if (typingTimer !== null) {
             clearTimeout(typingTimer);
             typingTimer = null;
         }
 
-        detailWorkDescription.textContent = "";
-        detailWorkDescription.hidden = false;
-        detailWorkDescription.classList.add("typing");
-        detailWorkDescription.classList.remove("has-description");
+        focusDescription.textContent = "";
+        focusDescription.classList.remove("typing");
+        if (!text) return;
 
-        if (!text) {
-            detailWorkDescription.hidden = true;
-            detailWorkDescription.classList.remove("typing");
+        if (reduceMotion) {
+            focusDescription.textContent = text;
             return;
         }
 
+        focusDescription.classList.add("typing");
         let characterIndex = 0;
-        const typingSpeed = 24;
 
         function typeNextCharacter() {
-            detailWorkDescription.textContent = text.slice(0, characterIndex);
             characterIndex += 1;
+            focusDescription.textContent = text.slice(0, characterIndex);
 
-            if (characterIndex <= text.length) {
-                typingTimer = window.setTimeout(typeNextCharacter, typingSpeed);
+            if (characterIndex < text.length) {
+                typingTimer = setTimeout(typeNextCharacter, TYPING_SPEED);
             } else {
                 typingTimer = null;
-                detailWorkDescription.classList.remove("typing");
-                detailWorkDescription.classList.add("has-description");
+                focusDescription.classList.remove("typing");
             }
         }
 
-        typeNextCharacter();
+        typingTimer = setTimeout(typeNextCharacter, 250);
     }
 
-    const DETAIL_EXTENSIONS = ["jpg", "jpeg", "png", "webp", "JPG", "JPEG", "PNG"];
-    const MAX_DETAIL_IMAGES = 50;
+    function openFocus(gridImage) {
+        const key = gridImage.dataset.detailKey;
+        const info = DETAIL_INFO[key] || {};
 
-    /*
-       WRITE YOUR DETAIL-WORK DESCRIPTIONS HERE.
+        focusTitle.textContent = info.title || "";
+        focusTitle.hidden = !info.title;
 
-       The key is "ARTWORK NUMBER-DETAIL IMAGE NUMBER".
-       Example: "1-2" describes images/art1-detail2.jpg
-       The file extension does not matter.
+        /* Show the grid copy straight away, then swap in
+           the sharper large copy once it has loaded. */
+        focusImage.src = gridImage.currentSrc || gridImage.src;
+        focusImage.alt = gridImage.alt;
 
-       Example:
-       "1-1": "A close-up of the screen-printed texture.",
-       "1-2": "An alternate composition exploring the same theme.",
+        const large = new Image();
+        const requested = key;
+        loadWithFallback(large, imageCandidates(gridImage.dataset.baseName, "large"), ok => {
+            if (ok && focusOpen && focusImage.dataset.key === requested) {
+                focusImage.src = large.src;
+            }
+        });
+        focusImage.dataset.key = key;
 
-       Leave a value as "" if that detail has no description.
-    */
-    const DETAIL_DESCRIPTIONS = {
-        "1-1": "flower inspired amazing cool stuff",
-        "1-2": "",
-        "1-3": "",
-        "1-4": "",
-        "1-5": "",
-        "2-1": "",
-        "2-2": "",
-        "2-3": "",
-        "2-4": "",
-        "2-5": "",
-        "3-1": "",
-        "3-2": "",
-        "3-3": "",
-        "3-4": "",
-        "3-5": "",
-        "4-1": "",
-        "4-2": "",
-        "4-3": "",
-        "4-4": "",
-        "4-5": "",
-        "5-1": "",
-        "5-2": "",
-        "5-3": "",
-        "5-4": "",
-        "5-5": "",
-        "6-1": "",
-        "6-2": "",
-        "6-3": "",
-        "6-4": "",
-        "6-5": "",
-        "7-1": "",
-        "7-2": "",
-        "7-3": "",
-        "7-4": "",
-        "7-5": "",
-        "8-1": "",
-        "8-2": "",
-        "8-3": "",
-        "8-4": "",
-        "8-5": ""
-    };
+        focusOpen = true;
+        detailPage.classList.add("focused");
+        typeText(info.text || "");
+        focusView.focus({ preventScroll: true });
+    }
+
+    function closeFocus() {
+        if (!focusOpen) return;
+        focusOpen = false;
+        detailPage.classList.remove("focused");
+        typeText("");
+    }
 
     /* --------------------------------------------------
        MASONRY LAYOUT
-       The detail page itself scrolls. The board has no
-       independent scrolling area or visible scrollbar.
     -------------------------------------------------- */
     function updateMasonryRows() {
-        if (!rightColumn) return;
-
         const styles = window.getComputedStyle(rightColumn);
         const rowHeight = parseFloat(styles.gridAutoRows) || 8;
         const rowGap = parseFloat(styles.rowGap) || 16;
         const rowUnit = rowHeight + rowGap;
 
-        rightColumn.querySelectorAll('.artboard').forEach(artboard => {
-            const image = artboard.querySelector('img');
-            if (!image || !image.complete || !image.naturalWidth || !image.naturalHeight) {
-                artboard.style.gridRowEnd = '';
-                return;
-            }
-
+        rightColumn.querySelectorAll(".artboard.is-loaded").forEach(artboard => {
+            const image = artboard.querySelector("img");
             const renderedHeight = image.getBoundingClientRect().height;
             const span = Math.max(1, Math.ceil((renderedHeight + rowGap) / rowUnit));
             artboard.style.gridRowEnd = `span ${span}`;
         });
     }
 
-    let masonryResizeFrame = null;
+    let masonryFrame = null;
     function scheduleMasonryUpdate() {
-        if (masonryResizeFrame !== null) cancelAnimationFrame(masonryResizeFrame);
-        masonryResizeFrame = requestAnimationFrame(() => {
-            masonryResizeFrame = null;
+        if (masonryFrame !== null) cancelAnimationFrame(masonryFrame);
+        masonryFrame = requestAnimationFrame(() => {
+            masonryFrame = null;
             updateMasonryRows();
         });
     }
 
     /* --------------------------------------------------
-       IMAGE INSPECTION OVERLAY
+       DETAIL IMAGE GRID
+       Images fade in one after another, in order, so the
+       layout never jumps around while they load.
     -------------------------------------------------- */
-    function closeInspection() {
-        if (!inspectionOverlay) return;
-        inspectionOverlay.remove();
-        inspectionOverlay = null;
-    }
+    function buildDetailGrid(artworkNumber) {
+        const token = ++loadToken;
+        const numbers = DETAIL_IMAGES[artworkNumber] || [];
+        const slots = [];
+        let nextToReveal = 0;
 
-    function openInspection(image) {
-        if (!image || !image.src || inspectionOverlay) return;
-
-        inspectionOverlay = document.createElement("div");
-        inspectionOverlay.id = "imageInspection";
-
-        Object.assign(inspectionOverlay.style, {
-            position: "fixed",
-            inset: "0",
-            width: "100vw",
-            height: "100vh",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: "4vh 4vw",
-            boxSizing: "border-box",
-            background: "rgba(0, 0, 0, 0.18)",
-            backdropFilter: "blur(10px)",
-            WebkitBackdropFilter: "blur(10px)",
-            zIndex: "99999",
-            cursor: "zoom-out"
-        });
-
-        const enlargedImage = document.createElement("img");
-        enlargedImage.src = image.currentSrc || image.src;
-        enlargedImage.alt = image.alt || "Enlarged artwork detail";
-
-        Object.assign(enlargedImage.style, {
-            display: "block",
-            width: "auto",
-            height: "auto",
-            maxWidth: "92vw",
-            maxHeight: "92vh",
-            objectFit: "contain",
-            filter: "none",
-            transform: "none",
-            position: "relative",
-            zIndex: "100000",
-            cursor: "zoom-out"
-        });
-
-        inspectionOverlay.appendChild(enlargedImage);
-        inspectionOverlay.addEventListener("click", event => {
-            event.preventDefault();
-            event.stopPropagation();
-            closeInspection();
-        });
-        document.body.appendChild(inspectionOverlay);
-    }
-
-    /* --------------------------------------------------
-       DETAIL IMAGE LOADING
-       Expected filename examples:
-       images/art1-detail1.jpg
-       images/art1-detail2.png
-       images/art2-detail1.webp
-
-       Each numbered image tries the common extensions.
-       If no matching file exists, only that image slot
-       is removed; the rest of the gallery keeps loading.
-    -------------------------------------------------- */
-    function addDetailImage(artworkNumber, imageNumber) {
-        const artboard = document.createElement("div");
-        artboard.className = "artboard";
-
-        const image = document.createElement("img");
-        image.alt = `Artwork ${artworkNumber} detail ${imageNumber}`;
-        image.loading = "eager";
-        image.decoding = "async";
-
-        const candidates = DETAIL_EXTENSIONS.map(extension =>
-            `images/art${artworkNumber}-detail${imageNumber}.${extension}`
-        );
-        let candidateIndex = 0;
-        let finished = false;
-
-        image.addEventListener("error", () => {
-            if (finished) return;
-            candidateIndex += 1;
-
-            if (candidateIndex < candidates.length) {
-                image.src = candidates[candidateIndex];
-            } else {
-                finished = true;
-                artboard.remove();
-                console.info(
-                    `No file found for artwork ${artworkNumber}, detail ${imageNumber}. Tried: ${candidates.join(", ")}`
-                );
+        function revealReady() {
+            if (token !== loadToken) return;
+            while (nextToReveal < slots.length && slots[nextToReveal].done) {
+                const slot = slots[nextToReveal];
+                if (slot.ok) {
+                    slot.artboard.classList.add("is-loaded");
+                    slot.artboard.style.transitionDelay = `${Math.min(nextToReveal, 8) * 40}ms`;
+                } else {
+                    slot.artboard.remove();
+                }
+                nextToReveal += 1;
             }
-        });
-
-        image.addEventListener("load", () => {
-            finished = true;
-            artboard.dataset.loaded = "true";
             scheduleMasonryUpdate();
-        });
+        }
 
-        image.dataset.detailKey = `${artworkNumber}-${imageNumber}`;
-        image.tabIndex = 0;
-        image.setAttribute("role", "button");
-        image.setAttribute("aria-label", `Show description and enlarge artwork ${artworkNumber}, detail ${imageNumber}.`);
+        numbers.forEach((detailNumber, index) => {
+            const key = `${artworkNumber}-${detailNumber}`;
+            const baseName = `art${artworkNumber}-detail${detailNumber}`;
 
-        // One click does both things: type the description on the left
-        // and immediately open the enlarged image with a blurred backdrop.
-        image.addEventListener("click", event => {
-            event.preventDefault();
-            event.stopPropagation();
-            typeDetailDescription(DETAIL_DESCRIPTIONS[image.dataset.detailKey] || "");
-            openInspection(image);
-        });
+            const artboard = document.createElement("div");
+            artboard.className = "artboard";
 
-        image.addEventListener("keydown", event => {
-            if (event.key === "Enter" || event.key === " ") {
+            const image = document.createElement("img");
+            image.alt = (DETAIL_INFO[key] && DETAIL_INFO[key].title) || `Artwork ${artworkNumber} detail ${detailNumber}`;
+            image.decoding = "async";
+            image.dataset.detailKey = key;
+            image.dataset.baseName = baseName;
+            image.tabIndex = 0;
+            image.setAttribute("role", "button");
+            if (index < 6) image.fetchPriority = "high";
+
+            image.addEventListener("click", event => {
                 event.preventDefault();
-                typeDetailDescription(DETAIL_DESCRIPTIONS[image.dataset.detailKey] || "");
-            }
-        });
+                event.stopPropagation();
+                openFocus(image);
+            });
+            image.addEventListener("keydown", event => {
+                if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    openFocus(image);
+                }
+            });
 
-        artboard.appendChild(image);
-        rightColumn.appendChild(artboard);
-        image.src = candidates[candidateIndex];
-        scheduleMasonryUpdate();
+            artboard.appendChild(image);
+            rightColumn.appendChild(artboard);
+
+            const slot = { artboard, done: false, ok: false };
+            slots.push(slot);
+
+            loadWithFallback(image, imageCandidates(baseName, "thumb"), ok => {
+                const finish = () => {
+                    slot.done = true;
+                    slot.ok = ok;
+                    revealReady();
+                };
+                if (ok && image.decode) image.decode().then(finish, finish);
+                else finish();
+            });
+        });
     }
 
     /* --------------------------------------------------
        OPEN ARTWORK DETAIL PAGE
     -------------------------------------------------- */
     function openArtwork(piece) {
-        if (!piece || !detailPage || !detailImage || !detailTitle || !detailText || !rightColumn) {
-            console.error("Portfolio detail page is missing one or more required HTML elements.");
-            return;
-        }
-
-        closeInspection();
         if (closeArtworkTimer) {
             clearTimeout(closeArtworkTimer);
             closeArtworkTimer = null;
@@ -315,33 +333,31 @@ document.addEventListener("DOMContentLoaded", () => {
         const mainImage = piece.querySelector("img");
         const title = piece.querySelector("h2");
         const description = piece.querySelector("p");
-        if (!mainImage || !title || !description) {
-            console.error("This artwork needs an image, heading, and description:", piece);
-            return;
-        }
-
         const artworkClass = Array.from(piece.classList).find(className => /^art\d+$/.test(className));
         const artworkNumber = artworkClass ? artworkClass.replace("art", "") : null;
 
         artworkOpen = true;
+        closeFocus();
+
+        /* Small copy first (already loaded on the homepage),
+           then the sharper large copy. */
         detailImage.src = mainImage.currentSrc || mainImage.src;
         detailImage.alt = mainImage.alt || title.textContent;
-        detailTitle.textContent = title.textContent;
-        detailText.textContent = description.textContent;
-        typeDetailDescription("");
-        rightColumn.innerHTML = "";
-
-        if (artworkNumber) {
-            for (let i = 1; i <= MAX_DETAIL_IMAGES; i += 1) {
-                addDetailImage(artworkNumber, i);
-            }
-        } else {
-            console.warn("Couldn't find an artwork class such as 'art1' on:", piece);
+        if (artworkClass) {
+            const large = new Image();
+            loadWithFallback(large, imageCandidates(artworkClass, "large"), ok => {
+                if (ok && artworkOpen) detailImage.src = large.src;
+            });
         }
 
-        if (rightColumn) rightColumn.scrollTop = 0;
-        detailPage.style.display = "block";
+        detailTitle.textContent = title.textContent;
+        detailText.textContent = description.textContent;
+        rightColumn.innerHTML = "";
+        rightColumn.scrollTop = 0;
 
+        if (artworkNumber) buildDetailGrid(artworkNumber);
+
+        detailPage.style.display = "block";
         requestAnimationFrame(() => {
             detailPage.classList.add("active");
             scheduleMasonryUpdate();
@@ -352,9 +368,9 @@ document.addEventListener("DOMContentLoaded", () => {
        CLOSE ARTWORK DETAIL PAGE
     -------------------------------------------------- */
     function closeArtwork() {
-        closeInspection();
+        closeFocus();
         artworkOpen = false;
-        if (!detailPage) return;
+        loadToken += 1;
 
         detailPage.classList.remove("active");
         if (closeArtworkTimer) clearTimeout(closeArtworkTimer);
@@ -364,18 +380,14 @@ document.addEventListener("DOMContentLoaded", () => {
         }, 450);
     }
 
-    /* --------------------------------------------------
-       GIF BACK BUTTON
-    -------------------------------------------------- */
+    /* GIF back button */
     if (introGif) {
         introGif.addEventListener("click", () => {
             if (artworkOpen) closeArtwork();
         });
     }
 
-    /* --------------------------------------------------
-       CLICK HOMEPAGE ARTWORKS TO OPEN
-    -------------------------------------------------- */
+    /* Click homepage artworks to open */
     artworks.forEach(piece => {
         piece.addEventListener("click", () => {
             if (!dragMoved) openArtwork(piece);
@@ -387,8 +399,8 @@ document.addEventListener("DOMContentLoaded", () => {
     -------------------------------------------------- */
     document.addEventListener("keydown", event => {
         if (event.key === "Escape") {
-            if (inspectionOverlay) {
-                closeInspection();
+            if (focusOpen) {
+                closeFocus();
                 return;
             }
             if (artworkOpen) {
@@ -421,7 +433,6 @@ document.addEventListener("DOMContentLoaded", () => {
     let startX = 0;
     let startScroll = 0;
     let dragMoved = false;
-    let dragMovedTimer = null;
 
     if (gallery) {
         gallery.addEventListener("mousedown", event => {
@@ -446,12 +457,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (!dragging) return;
             dragging = false;
             gallery.classList.remove("dragging");
-
-            if (dragMovedTimer) clearTimeout(dragMovedTimer);
-            dragMovedTimer = setTimeout(() => {
-                dragMoved = false;
-                dragMovedTimer = null;
-            }, 0);
+            setTimeout(() => { dragMoved = false; }, 0);
         });
 
         gallery.addEventListener("click", event => {
@@ -482,6 +488,53 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     /* --------------------------------------------------
+       BOTTOM TICKER STRIP
+       Repeats images/ticker.png end to end and slides it
+       left forever. Hidden if the file doesn't exist.
+    -------------------------------------------------- */
+    const ticker = document.querySelector("#ticker");
+    const tickerTrack = ticker ? ticker.querySelector(".ticker-track") : null;
+    let tickerAnimation = null;
+
+    function buildTicker(tile) {
+        const height = ticker.clientHeight;
+        const tileWidth = tile.naturalWidth * (height / tile.naturalHeight);
+        if (!tileWidth) return;
+
+        const copies = Math.ceil(window.innerWidth / tileWidth) + 1;
+        tickerTrack.innerHTML = "";
+        for (let i = 0; i < copies; i += 1) {
+            const copy = document.createElement("img");
+            copy.src = tile.src;
+            copy.alt = "";
+            copy.style.width = `${tileWidth}px`;
+            tickerTrack.appendChild(copy);
+        }
+
+        if (tickerAnimation) tickerAnimation.cancel();
+        if (reduceMotion) return;
+        tickerAnimation = tickerTrack.animate(
+            [{ transform: "translate3d(0,0,0)" }, { transform: `translate3d(${-tileWidth}px,0,0)` }],
+            { duration: (tileWidth / TICKER_SPEED) * 1000, iterations: Infinity }
+        );
+    }
+
+    if (ticker && tickerTrack) {
+        const tile = new Image();
+        tile.addEventListener("load", () => {
+            ticker.classList.add("is-ready");
+            buildTicker(tile);
+            let resizeTimer = null;
+            window.addEventListener("resize", () => {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(() => buildTicker(tile), 150);
+            });
+        });
+        tile.addEventListener("error", () => ticker.classList.add("is-missing"));
+        tile.src = TICKER_IMAGE;
+    }
+
+    /* --------------------------------------------------
        WINDOW RESIZE
     -------------------------------------------------- */
     window.addEventListener("resize", () => {
@@ -491,25 +544,43 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     /* --------------------------------------------------
-       PRELOAD HOMEPAGE IMAGES
+       HOMEPAGE REVEAL
+       Waits until the logo and artworks are ready, then
+       fades everything in together instead of piece by
+       piece. Never waits longer than 2.5 seconds.
     -------------------------------------------------- */
-    artworks.forEach(piece => {
-        const image = piece.querySelector("img");
-        if (image) {
-            const preload = new Image();
-            preload.src = image.src;
-        }
-    });
-
-    /* --------------------------------------------------
-       INTRO FADE
-    -------------------------------------------------- */
-    if (intro) {
-        intro.animate(
-            [{ opacity: 0 }, { opacity: 1 }],
-            { duration: 700, easing: "ease-out", fill: "forwards" }
-        );
+    function whenReady(image) {
+        return new Promise(resolve => {
+            const done = () => {
+                if (image.decode) image.decode().then(resolve, resolve);
+                else resolve();
+            };
+            if (image.complete) done();
+            else {
+                image.addEventListener("load", done, { once: true });
+                image.addEventListener("error", resolve, { once: true });
+            }
+        });
     }
 
-    console.log("Portfolio script loaded.");
+    /* If a homepage thumbnail is missing, use the original. */
+    artworks.forEach(piece => {
+        const image = piece.querySelector("img");
+        const artworkClass = Array.from(piece.classList).find(className => /^art\d+$/.test(className));
+        if (!image || !artworkClass) return;
+        const useFallback = () => {
+            if (image.dataset.fallback) return;
+            image.dataset.fallback = "1";
+            loadWithFallback(image, imageCandidates(artworkClass, "none").slice(1));
+        };
+        if (image.complete && !image.naturalWidth) useFallback();
+        else image.addEventListener("error", useFallback, { once: true });
+    });
+
+    const reveal = () => document.body.classList.remove("is-loading");
+    const pageImages = [introGif, ...artworks.map(piece => piece.querySelector("img"))].filter(Boolean);
+    Promise.race([
+        Promise.all(pageImages.map(whenReady)),
+        new Promise(resolve => setTimeout(resolve, 2500))
+    ]).then(() => requestAnimationFrame(reveal));
 });
