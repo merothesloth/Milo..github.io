@@ -67,6 +67,14 @@ const DETAIL_INFO = {
 const TICKER_IMAGE = "images/ticker.png";
 const TICKER_SPEED = 60;
 
+/* ======================================================
+   EDIT HERE: TEXT BAR (above the ticker strip)
+   The word repeats across the bar and moves left to
+   right, the opposite way to the ticker strip.
+====================================================== */
+const TEXT_BAR_WORD = "WARNING";
+const TEXT_BAR_SPEED = 60;
+
 const TYPING_SPEED = 24; /* milliseconds per letter */
 
 
@@ -532,6 +540,47 @@ document.addEventListener("DOMContentLoaded", () => {
         });
         tile.addEventListener("error", () => ticker.classList.add("is-missing"));
         tile.src = TICKER_IMAGE;
+    }
+
+    /* --------------------------------------------------
+       TEXT BAR
+       Repeats TEXT_BAR_WORD and slides it left to right.
+    -------------------------------------------------- */
+    const textBar = document.querySelector("#textBar");
+    const textTrack = textBar ? textBar.querySelector(".ticker-track") : null;
+    let textAnimation = null;
+
+    function buildTextBar() {
+        textTrack.innerHTML = "";
+        const first = document.createElement("span");
+        first.textContent = TEXT_BAR_WORD;
+        textTrack.appendChild(first);
+        const wordWidth = first.getBoundingClientRect().width;
+        if (!wordWidth) return;
+
+        const copies = Math.ceil(window.innerWidth / wordWidth) + 1;
+        for (let i = 1; i < copies; i += 1) {
+            textTrack.appendChild(first.cloneNode(true));
+        }
+
+        if (textAnimation) textAnimation.cancel();
+        if (reduceMotion) return;
+        textAnimation = textTrack.animate(
+            [{ transform: `translate3d(${-wordWidth}px,0,0)` }, { transform: "translate3d(0,0,0)" }],
+            { duration: (wordWidth / TEXT_BAR_SPEED) * 1000, iterations: Infinity }
+        );
+    }
+
+    if (textBar && textTrack) {
+        buildTextBar();
+        /* Rebuild once the site font has loaded, since it
+           changes the word's width. */
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(buildTextBar);
+        let textResizeTimer = null;
+        window.addEventListener("resize", () => {
+            clearTimeout(textResizeTimer);
+            textResizeTimer = setTimeout(buildTextBar, 150);
+        });
     }
 
     /* --------------------------------------------------

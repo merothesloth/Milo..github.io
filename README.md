@@ -16,7 +16,7 @@ If you skip this, the site uses the original file instead. It works, just loads 
 
 ## Bottom ticker strip
 
-Replace `images/ticker.png` with your own artwork.
+Replace `images/ticker.png` with your own artwork (the bottom bar). The bar above it repeats the word in `TEXT_BAR_WORD` (script.js), moving the opposite way; its speed is `TEXT_BAR_SPEED`.
 
 - Size: **3840 × 96 px** (shown 48 px tall on computers, 40 px on phones)
 - Any width works; it is scaled to the strip height and repeated end to end.
