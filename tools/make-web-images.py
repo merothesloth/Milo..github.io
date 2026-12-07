@@ -11,7 +11,15 @@ for f in sorted(glob.glob(os.path.join(src, "*.jpg"))):
     name = os.path.basename(f)
     if not re.fullmatch(r"art\d+(-detail\d+)?\.jpg", name): continue
     try:
-        im = Image.open(f); im = ImageOps.exif_transpose(im).convert("RGB")
+        im = Image.open(f); im = ImageOps.exif_transpose(im)
+        if im.mode in ("RGBA", "LA", "P"):
+            # Transparent areas become black to match the site background.
+            im = im.convert("RGBA")
+            bg = Image.new("RGB", im.size, (0, 0, 0))
+            bg.paste(im, mask=im.getchannel("A"))
+            im = bg
+        else:
+            im = im.convert("RGB")
     except Exception as e:
         print("skip", name, e); continue
     for d, box in (("thumb", (800, 1600)), ("large", (2000, 2000))):
