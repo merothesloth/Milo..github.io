@@ -2159,13 +2159,15 @@ ARGENT PIXEL CF â€” DESCRIPTIONS
 
 #intro,
 #gallery,
-#ticker {
+#ticker,
+#textBar {
     transition: opacity .8s ease, transform .8s cubic-bezier(.22,.61,.36,1);
 }
 
 body.is-loading #intro,
 body.is-loading #gallery,
-body.is-loading #ticker {
+body.is-loading #ticker,
+body.is-loading #textBar {
     opacity: 0;
 }
 
@@ -2415,5 +2417,69 @@ body.is-loading #gallery {
 
     #detailPage #detailWorkDescription {
         max-height: none;
+    }
+}
+
+
+
+
+/* ======================================================
+   TEXT BAR
+   Sits directly above the ticker strip. White text on
+   black, moving the opposite way (script.js).
+====================================================== */
+
+:root {
+    --text-bar-height: 48px;
+}
+
+#textBar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: var(--ticker-height);
+    height: var(--text-bar-height);
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 10;
+    background: #000;
+    color: #fff;
+}
+
+#galleryPage:has(#ticker.is-missing) #textBar {
+    bottom: 0;
+}
+
+#textBar .ticker-track {
+    display: flex;
+    align-items: center;
+    width: max-content;
+    height: 100%;
+    will-change: transform;
+}
+
+#textBar .ticker-track span {
+    flex: none;
+    padding-right: 1.2em;
+    font-family: "pf-expo", sans-serif;
+    font-weight: 700;
+    font-size: calc(var(--text-bar-height) * .5);
+    line-height: 1;
+    letter-spacing: .02em;
+    white-space: nowrap;
+}
+
+/* Keep the artworks clear of both bars. */
+#gallery {
+    bottom: calc(var(--ticker-height) + var(--text-bar-height) + clamp(12px, 2vh, 24px));
+}
+
+#galleryPage:has(#ticker.is-missing) #gallery {
+    bottom: calc(var(--text-bar-height) + clamp(12px, 2vh, 24px));
+}
+
+@media (max-width: 768px) {
+    :root {
+        --text-bar-height: 40px;
     }
 }
