@@ -22,4 +22,4 @@ The looping animation at the bottom of the front page is `images/bottom-animatio
 - To replace it, upload a new MP4 with the same name. H.264, no sound, ideally under 5 MB.
 - Make the last frame lead straight into the first so the loop has no jump.
 - It fills the full width and is cropped top and bottom to fit, so keep the shape centred.
-- It starts just below the artwork descriptions and fills to the bottom of the screen.
+- It floats over the page (black parts are see-through) and runs off the right and bottom edges. Size and position: `--bottom-animation-*` (right copy) and `--left-animation-*` (upside-down left copy) in `style.css`. Speed: `ANIMATION_SPEED` in `script.js`.

@@ -59,6 +59,12 @@ const DETAIL_INFO = {
     "3-2":  { title: "", text: "" }
 };
 
+/* ======================================================
+   EDIT HERE: ANIMATION SPEED
+   1 = normal speed, 0.7 = 30% slower, 0.5 = half speed.
+====================================================== */
+const ANIMATION_SPEED = 0.7;
+
 const TYPING_SPEED = 24; /* milliseconds per letter */
 
 
@@ -479,31 +485,20 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
-    /* --------------------------------------------------
-       BOTTOM ANIMATION
-       Starts just below the artwork descriptions, so it
-       never covers them, and fills down to the bottom.
-    -------------------------------------------------- */
-    const bottomAnimation = document.querySelector("#bottomAnimation");
-
-    function placeBottomAnimation() {
-        if (!bottomAnimation || !gallery) return;
-        const textBottom = Math.max(
-            ...artworks.map(piece => piece.getBoundingClientRect().bottom),
-            gallery.getBoundingClientRect().bottom
-        );
-        const minimumHeight = 120;
-        const top = Math.min(textBottom + 8, window.innerHeight - minimumHeight);
-        bottomAnimation.style.setProperty("--bottom-animation-top", `${Math.round(top)}px`);
-    }
-
-    placeBottomAnimation();
-    window.addEventListener("resize", placeBottomAnimation);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeBottomAnimation);
-    artworks.forEach(piece => {
-        const image = piece.querySelector("img");
-        if (image && !image.complete) image.addEventListener("load", placeBottomAnimation, { once: true });
+    /* Play the chrome animations at ANIMATION_SPEED. */
+    document.querySelectorAll("#bottomAnimation video").forEach(video => {
+        video.defaultPlaybackRate = ANIMATION_SPEED;
+        video.playbackRate = ANIMATION_SPEED;
+        video.addEventListener("loadedmetadata", () => { video.playbackRate = ANIMATION_SPEED; });
     });
+
+    /* Respect "reduce motion": show the animations still. */
+    if (reduceMotion) {
+        document.querySelectorAll("#bottomAnimation video").forEach(video => {
+            video.removeAttribute("autoplay");
+            video.pause();
+        });
+    }
 
     /* --------------------------------------------------
        WINDOW RESIZE

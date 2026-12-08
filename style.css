@@ -2365,64 +2365,68 @@ body.is-loading #gallery {
 
 /* ======================================================
    BOTTOM ANIMATION
-   Fills the bottom of the front page, full width, from
-   just under the artwork descriptions to the bottom of
-   the screen, and loops forever.
+   Cuts through the front page: it floats over everything
+   (artworks and text included), only its bright parts
+   show (mix-blend-mode: screen makes the black vanish),
+   and it runs off the right and bottom edges of the
+   screen. Clicks pass straight through it.
    Video: images/bottom-animation.mp4
-   script.js sets --bottom-animation-top to fit any screen.
+
+   Adjust:
+   --bottom-animation-width  how big it is (90vw = 90% of
+                             the screen width)
+   --bottom-animation-left   where its left edge starts
+                             (50vw = middle of the screen)
+   --bottom-animation-top    where its top edge starts
+                             (55vh = just over halfway down)
 ====================================================== */
 
 #bottomAnimation {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: var(--bottom-animation-top, 64vh);
-    bottom: 0;
-    overflow: hidden;
-    pointer-events: none;
-    z-index: 1;
-    /* Soft fade at the top edge so it blends into the page. */
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
-    mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
-}
-
-/* Size and position of the animation.
-   --bottom-animation-width: how wide it is (90vw = 90% of
-   the screen width, 10% smaller than full width).
-   --bottom-animation-left: where its left edge starts
-   (50vw = the middle of the screen). Whatever goes past
-   the right edge of the screen is cut off. */
-#bottomAnimation {
+    /* Right-hand animation */
     --bottom-animation-width: 90vw;
     --bottom-animation-left: 50vw;
+    --bottom-animation-top: 55vh;
+
+    /* Left-hand, upside-down copy */
+    --left-animation-width: 90vw;
+    --left-animation-left: -55vw;
+    --left-animation-top: 8vh;
+
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 20;
+    mix-blend-mode: screen;
 }
 
 #bottomAnimation video {
     display: block;
     position: absolute;
-    top: 50%;
-    left: var(--bottom-animation-left);
-    width: var(--bottom-animation-width);
     height: auto;
     max-width: none;
-    transform: translateY(-50%);
 }
 
-/* The gallery is only as tall as the artworks and text;
-   the animation takes the rest of the screen. */
-#gallery {
-    bottom: auto;
-    z-index: 2;
+#bottomAnimation .animation-right {
+    top: var(--bottom-animation-top);
+    left: var(--bottom-animation-left);
+    width: var(--bottom-animation-width);
 }
 
-@media (prefers-reduced-motion: reduce) {
-    #bottomAnimation video {
-        display: none;
-    }
+#bottomAnimation .animation-left {
+    top: var(--left-animation-top);
+    left: var(--left-animation-left);
+    width: var(--left-animation-width);
+    transform: rotate(180deg);
+}
 
+@media (max-width: 768px) {
     #bottomAnimation {
-        background: url("images/bottom-animation-poster.jpg") no-repeat;
-        background-size: var(--bottom-animation-width) auto;
-        background-position: var(--bottom-animation-left) center;
+        --bottom-animation-width: 150vw;
+        --bottom-animation-left: 30vw;
+        --bottom-animation-top: 62vh;
+        --left-animation-width: 150vw;
+        --left-animation-left: -115vw;
+        --left-animation-top: 4vh;
     }
 }
