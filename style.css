@@ -2386,12 +2386,26 @@ body.is-loading #gallery {
     mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
 }
 
+/* Size and position of the animation.
+   --bottom-animation-width: how wide it is (90vw = 90% of
+   the screen width, 10% smaller than full width).
+   --bottom-animation-left: where its left edge starts
+   (50vw = the middle of the screen). Whatever goes past
+   the right edge of the screen is cut off. */
+#bottomAnimation {
+    --bottom-animation-width: 90vw;
+    --bottom-animation-left: 50vw;
+}
+
 #bottomAnimation video {
     display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
+    position: absolute;
+    top: 50%;
+    left: var(--bottom-animation-left);
+    width: var(--bottom-animation-width);
+    height: auto;
+    max-width: none;
+    transform: translateY(-50%);
 }
 
 /* The gallery is only as tall as the artworks and text;
@@ -2407,6 +2421,8 @@ body.is-loading #gallery {
     }
 
     #bottomAnimation {
-        background: url("images/bottom-animation-poster.jpg") center / cover no-repeat;
+        background: url("images/bottom-animation-poster.jpg") no-repeat;
+        background-size: var(--bottom-animation-width) auto;
+        background-position: var(--bottom-animation-left) center;
     }
 }
