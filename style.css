@@ -2382,9 +2382,15 @@ body.is-loading #gallery {
 ====================================================== */
 
 #bottomAnimation {
+    /* Right-hand animation */
     --bottom-animation-width: 90vw;
     --bottom-animation-left: 50vw;
     --bottom-animation-top: 55vh;
+
+    /* Left-hand, upside-down copy */
+    --left-animation-width: 90vw;
+    --left-animation-left: -55vw;
+    --left-animation-top: 8vh;
 
     position: fixed;
     inset: 0;
@@ -2397,11 +2403,21 @@ body.is-loading #gallery {
 #bottomAnimation video {
     display: block;
     position: absolute;
+    height: auto;
+    max-width: none;
+}
+
+#bottomAnimation .animation-right {
     top: var(--bottom-animation-top);
     left: var(--bottom-animation-left);
     width: var(--bottom-animation-width);
-    height: auto;
-    max-width: none;
+}
+
+#bottomAnimation .animation-left {
+    top: var(--left-animation-top);
+    left: var(--left-animation-left);
+    width: var(--left-animation-width);
+    transform: rotate(180deg);
 }
 
 @media (max-width: 768px) {
@@ -2409,17 +2425,8 @@ body.is-loading #gallery {
         --bottom-animation-width: 150vw;
         --bottom-animation-left: 30vw;
         --bottom-animation-top: 62vh;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    #bottomAnimation video {
-        display: none;
-    }
-
-    #bottomAnimation {
-        background: url("images/bottom-animation-poster.jpg") no-repeat;
-        background-size: var(--bottom-animation-width) auto;
-        background-position: var(--bottom-animation-left) var(--bottom-animation-top);
+        --left-animation-width: 150vw;
+        --left-animation-left: -115vw;
+        --left-animation-top: 4vh;
     }
 }
