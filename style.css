@@ -2153,21 +2153,19 @@ ARGENT PIXEL CF â€” DESCRIPTIONS
 
 /* ======================================================
    SMOOTH FIRST LOAD
-   The logo, gallery and ticker stay hidden until their
+   The logo, gallery and animation stay hidden until their
    images are ready, then fade in together (script.js).
 ====================================================== */
 
 #intro,
 #gallery,
-#ticker,
-#textBar {
+#bottomAnimation {
     transition: opacity .8s ease, transform .8s cubic-bezier(.22,.61,.36,1);
 }
 
 body.is-loading #intro,
 body.is-loading #gallery,
-body.is-loading #ticker,
-body.is-loading #textBar {
+body.is-loading #bottomAnimation {
     opacity: 0;
 }
 
@@ -2183,63 +2181,6 @@ body.is-loading #gallery {
 #detailPage #rightColumn .artboard:not(.is-loaded) {
     opacity: 0 !important;
     pointer-events: none;
-}
-
-
-
-/* ======================================================
-   BOTTOM TICKER STRIP
-   Artwork: images/ticker.png. It is scaled to the strip
-   height below and repeated end to end. Spec in README.
-====================================================== */
-
-:root {
-    --ticker-height: 48px;
-}
-
-#ticker {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: var(--ticker-height);
-    overflow: hidden;
-    pointer-events: none;
-    z-index: 10;
-}
-
-#ticker.is-missing {
-    display: none;
-}
-
-#ticker .ticker-track {
-    display: flex;
-    width: max-content;
-    height: 100%;
-    will-change: transform;
-}
-
-#ticker .ticker-track img {
-    display: block;
-    flex: none;
-    height: 100%;
-    max-width: none;
-    -webkit-user-drag: none;
-}
-
-/* Keep the artworks clear of the ticker. */
-#gallery {
-    bottom: calc(var(--ticker-height) + clamp(12px, 2vh, 24px));
-}
-
-#galleryPage:has(#ticker.is-missing) #gallery {
-    bottom: clamp(20px, 4vh, 45px);
-}
-
-@media (max-width: 768px) {
-    :root {
-        --ticker-height: 40px;
-    }
 }
 
 
@@ -2422,64 +2363,50 @@ body.is-loading #gallery {
 
 
 
-
 /* ======================================================
-   TEXT BAR
-   Sits directly above the ticker strip. White text on
-   black, moving the opposite way (script.js).
+   BOTTOM ANIMATION
+   Fills the bottom of the front page, full width, from
+   just under the artwork descriptions to the bottom of
+   the screen, and loops forever.
+   Video: images/bottom-animation.mp4
+   script.js sets --bottom-animation-top to fit any screen.
 ====================================================== */
 
-:root {
-    --text-bar-height: 48px;
-}
-
-#textBar {
+#bottomAnimation {
     position: absolute;
     left: 0;
     right: 0;
-    bottom: var(--ticker-height);
-    height: var(--text-bar-height);
+    top: var(--bottom-animation-top, 64vh);
+    bottom: 0;
     overflow: hidden;
     pointer-events: none;
-    z-index: 10;
-    background: #000;
-    color: #fff;
+    z-index: 1;
+    /* Soft fade at the top edge so it blends into the page. */
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
 }
 
-#galleryPage:has(#ticker.is-missing) #textBar {
-    bottom: 0;
-}
-
-#textBar .ticker-track {
-    display: flex;
-    align-items: center;
-    width: max-content;
+#bottomAnimation video {
+    display: block;
+    width: 100%;
     height: 100%;
-    will-change: transform;
+    object-fit: cover;
+    object-position: center;
 }
 
-#textBar .ticker-track span {
-    flex: none;
-    padding-right: 1.2em;
-    font-family: "pf-expo", sans-serif;
-    font-weight: 700;
-    font-size: calc(var(--text-bar-height) * .5);
-    line-height: 1;
-    letter-spacing: .02em;
-    white-space: nowrap;
-}
-
-/* Keep the artworks clear of both bars. */
+/* The gallery is only as tall as the artworks and text;
+   the animation takes the rest of the screen. */
 #gallery {
-    bottom: calc(var(--ticker-height) + var(--text-bar-height) + clamp(12px, 2vh, 24px));
+    bottom: auto;
+    z-index: 2;
 }
 
-#galleryPage:has(#ticker.is-missing) #gallery {
-    bottom: calc(var(--text-bar-height) + clamp(12px, 2vh, 24px));
-}
+@media (prefers-reduced-motion: reduce) {
+    #bottomAnimation video {
+        display: none;
+    }
 
-@media (max-width: 768px) {
-    :root {
-        --text-bar-height: 40px;
+    #bottomAnimation {
+        background: url("images/bottom-animation-poster.jpg") center / cover no-repeat;
     }
 }
