@@ -59,22 +59,6 @@ const DETAIL_INFO = {
     "3-2":  { title: "", text: "" }
 };
 
-/* ======================================================
-   EDIT HERE: BOTTOM TICKER STRIP
-   The strip image is images/ticker.png (see README.md).
-   Speed is in pixels per second.
-====================================================== */
-const TICKER_IMAGE = "images/ticker.png";
-const TICKER_SPEED = 60;
-
-/* ======================================================
-   EDIT HERE: TEXT BAR (above the ticker strip)
-   The word repeats across the bar and moves left to
-   right, the opposite way to the ticker strip.
-====================================================== */
-const TEXT_BAR_WORD = "WARNING";
-const TEXT_BAR_SPEED = 60;
-
 const TYPING_SPEED = 24; /* milliseconds per letter */
 
 
@@ -496,92 +480,30 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     /* --------------------------------------------------
-       BOTTOM TICKER STRIP
-       Repeats images/ticker.png end to end and slides it
-       left forever. Hidden if the file doesn't exist.
+       BOTTOM ANIMATION
+       Starts just below the artwork descriptions, so it
+       never covers them, and fills down to the bottom.
     -------------------------------------------------- */
-    const ticker = document.querySelector("#ticker");
-    const tickerTrack = ticker ? ticker.querySelector(".ticker-track") : null;
-    let tickerAnimation = null;
+    const bottomAnimation = document.querySelector("#bottomAnimation");
 
-    function buildTicker(tile) {
-        const height = ticker.clientHeight;
-        const tileWidth = tile.naturalWidth * (height / tile.naturalHeight);
-        if (!tileWidth) return;
-
-        const copies = Math.ceil(window.innerWidth / tileWidth) + 1;
-        tickerTrack.innerHTML = "";
-        for (let i = 0; i < copies; i += 1) {
-            const copy = document.createElement("img");
-            copy.src = tile.src;
-            copy.alt = "";
-            copy.style.width = `${tileWidth}px`;
-            tickerTrack.appendChild(copy);
-        }
-
-        if (tickerAnimation) tickerAnimation.cancel();
-        if (reduceMotion) return;
-        tickerAnimation = tickerTrack.animate(
-            [{ transform: "translate3d(0,0,0)" }, { transform: `translate3d(${-tileWidth}px,0,0)` }],
-            { duration: (tileWidth / TICKER_SPEED) * 1000, iterations: Infinity }
+    function placeBottomAnimation() {
+        if (!bottomAnimation || !gallery) return;
+        const textBottom = Math.max(
+            ...artworks.map(piece => piece.getBoundingClientRect().bottom),
+            gallery.getBoundingClientRect().bottom
         );
+        const minimumHeight = 120;
+        const top = Math.min(textBottom + 8, window.innerHeight - minimumHeight);
+        bottomAnimation.style.setProperty("--bottom-animation-top", `${Math.round(top)}px`);
     }
 
-    if (ticker && tickerTrack) {
-        const tile = new Image();
-        tile.addEventListener("load", () => {
-            ticker.classList.add("is-ready");
-            buildTicker(tile);
-            let resizeTimer = null;
-            window.addEventListener("resize", () => {
-                clearTimeout(resizeTimer);
-                resizeTimer = setTimeout(() => buildTicker(tile), 150);
-            });
-        });
-        tile.addEventListener("error", () => ticker.classList.add("is-missing"));
-        tile.src = TICKER_IMAGE;
-    }
-
-    /* --------------------------------------------------
-       TEXT BAR
-       Repeats TEXT_BAR_WORD and slides it left to right.
-    -------------------------------------------------- */
-    const textBar = document.querySelector("#textBar");
-    const textTrack = textBar ? textBar.querySelector(".ticker-track") : null;
-    let textAnimation = null;
-
-    function buildTextBar() {
-        textTrack.innerHTML = "";
-        const first = document.createElement("span");
-        first.textContent = TEXT_BAR_WORD;
-        textTrack.appendChild(first);
-        const wordWidth = first.getBoundingClientRect().width;
-        if (!wordWidth) return;
-
-        const copies = Math.ceil(window.innerWidth / wordWidth) + 1;
-        for (let i = 1; i < copies; i += 1) {
-            textTrack.appendChild(first.cloneNode(true));
-        }
-
-        if (textAnimation) textAnimation.cancel();
-        if (reduceMotion) return;
-        textAnimation = textTrack.animate(
-            [{ transform: `translate3d(${-wordWidth}px,0,0)` }, { transform: "translate3d(0,0,0)" }],
-            { duration: (wordWidth / TEXT_BAR_SPEED) * 1000, iterations: Infinity }
-        );
-    }
-
-    if (textBar && textTrack) {
-        buildTextBar();
-        /* Rebuild once the site font has loaded, since it
-           changes the word's width. */
-        if (document.fonts && document.fonts.ready) document.fonts.ready.then(buildTextBar);
-        let textResizeTimer = null;
-        window.addEventListener("resize", () => {
-            clearTimeout(textResizeTimer);
-            textResizeTimer = setTimeout(buildTextBar, 150);
-        });
-    }
+    placeBottomAnimation();
+    window.addEventListener("resize", placeBottomAnimation);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeBottomAnimation);
+    artworks.forEach(piece => {
+        const image = piece.querySelector("img");
+        if (image && !image.complete) image.addEventListener("load", placeBottomAnimation, { once: true });
+    });
 
     /* --------------------------------------------------
        WINDOW RESIZE
