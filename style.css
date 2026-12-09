@@ -2590,3 +2590,37 @@ body.is-loading #gallery {
 #detailPage #detailLayout {
     mix-blend-mode: lighten;
 }
+
+
+/* ======================================================
+   EMBOSSED TEXT
+   Every piece of text gets a light edge on the top left and
+   a dark edge on the bottom right, so it looks pressed up
+   out of the page. The logo GIF gets the same with filters.
+   --emboss-light  highlight strength (0 to 1)
+   --emboss-dark   shadow strength (0 to 1)
+====================================================== */
+:root {
+    --emboss-light: .55;
+    --emboss-dark: .9;
+}
+
+body,
+body * {
+    text-shadow:
+        -1px -1px 0 rgba(255, 255, 255, var(--emboss-light)),
+        1px 1px 0 rgba(0, 0, 0, var(--emboss-dark)),
+        2px 2px 3px rgba(0, 0, 0, var(--emboss-dark)) !important;
+}
+
+h1, h2,
+#detailTitle {
+    color: #cfcfcf !important;
+}
+
+#introGif {
+    filter:
+        brightness(.82)
+        drop-shadow(-1px -1px 0 rgba(255, 255, 255, var(--emboss-light)))
+        drop-shadow(2px 2px 2px rgba(0, 0, 0, var(--emboss-dark)));
+}
