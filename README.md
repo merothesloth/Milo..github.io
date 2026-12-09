@@ -23,3 +23,4 @@ The looping animation at the bottom of the front page is `images/bottom-animatio
 - Make the last frame lead straight into the first so the loop has no jump.
 - It fills the full width and is cropped top and bottom to fit, so keep the shape centred.
 - It runs behind the artworks (blurred where it passes behind them) and off the right and bottom edges. Size and position: `--bottom-animation-width`, `--bottom-animation-left` and `--bottom-animation-top` in `style.css`. Speed: `ANIMATION_SPEED` in `script.js`.
+- A smaller, mirrored copy of the first render (`images/bottom-animation-left.mp4`) sits in the bottom left. Size and position: `--left-animation-width`, `--left-animation-left` and `--left-animation-bottom` in `style.css`.
