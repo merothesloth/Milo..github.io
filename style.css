@@ -2385,6 +2385,10 @@ body.is-loading #gallery {
     --bottom-animation-left: 50vw;
     --bottom-animation-top: 55vh;
 
+    --left-animation-width: 40vw;
+    --left-animation-left: -6vw;
+    --left-animation-bottom: -4vh;
+
     position: absolute;
     inset: 0;
     overflow: hidden;
@@ -2395,11 +2399,26 @@ body.is-loading #gallery {
 #bottomAnimation video {
     display: block;
     position: absolute;
+    height: auto;
+    max-width: none;
+}
+
+#bottomAnimation .animation-right {
     top: var(--bottom-animation-top);
     left: var(--bottom-animation-left);
     width: var(--bottom-animation-width);
-    height: auto;
-    max-width: none;
+}
+
+/* Bottom-left animation: the first render, mirrored left to
+   right and smaller. Runs off the left and bottom edges.
+   --left-animation-width   size (40vw = 40% of screen width)
+   --left-animation-left    left edge (negative = off screen)
+   --left-animation-bottom  bottom edge (negative = off screen) */
+#bottomAnimation .animation-left {
+    left: var(--left-animation-left);
+    bottom: var(--left-animation-bottom);
+    width: var(--left-animation-width);
+    transform: scaleX(-1);
 }
 
 @media (max-width: 768px) {
@@ -2407,6 +2426,9 @@ body.is-loading #gallery {
         --bottom-animation-width: 150vw;
         --bottom-animation-left: 30vw;
         --bottom-animation-top: 62vh;
+        --left-animation-width: 70vw;
+        --left-animation-left: -12vw;
+        --left-animation-bottom: -2vh;
     }
 }
 
