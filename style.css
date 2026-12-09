@@ -2385,9 +2385,9 @@ body.is-loading #gallery {
     --bottom-animation-left: 50vw;
     --bottom-animation-top: 55vh;
 
-    --left-animation-width: 40vw;
-    --left-animation-left: -6vw;
-    --left-animation-bottom: -4vh;
+    --left-animation-width: 28vw;
+    --left-animation-left: 0vw;
+    --left-animation-bottom: -6vh;
 
     position: absolute;
     inset: 0;
@@ -2409,8 +2409,8 @@ body.is-loading #gallery {
     width: var(--bottom-animation-width);
 }
 
-/* Bottom-left animation: the first render, mirrored left to
-   right and smaller. Runs off the left and bottom edges.
+/* Bottom-left animation: the curled end of the first render
+   (already mirrored and cropped in the video file).
    --left-animation-width   size (40vw = 40% of screen width)
    --left-animation-left    left edge (negative = off screen)
    --left-animation-bottom  bottom edge (negative = off screen) */
@@ -2418,7 +2418,6 @@ body.is-loading #gallery {
     left: var(--left-animation-left);
     bottom: var(--left-animation-bottom);
     width: var(--left-animation-width);
-    transform: scaleX(-1);
 }
 
 @media (max-width: 768px) {
@@ -2426,9 +2425,9 @@ body.is-loading #gallery {
         --bottom-animation-width: 150vw;
         --bottom-animation-left: 30vw;
         --bottom-animation-top: 62vh;
-        --left-animation-width: 70vw;
-        --left-animation-left: -12vw;
-        --left-animation-bottom: -2vh;
+        --left-animation-width: 55vw;
+        --left-animation-left: 0vw;
+        --left-animation-bottom: -3vh;
     }
 }
 
