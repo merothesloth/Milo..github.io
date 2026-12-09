@@ -2571,15 +2571,15 @@ body.is-loading #gallery {
 /* ======================================================
    SITE BACKGROUND IMAGE
    images/site-background.jpg, shown behind both pages.
-   The 10% opacity is baked into the image (it is the
-   original darkened to 10% brightness over black). To
+   The 5% opacity is baked into the image (it is the
+   original darkened to 5% brightness over black). To
    change it, re-export the image, or raise opacity by
    swapping in a brighter copy.
 ====================================================== */
 #galleryPage,
 #detailPage,
 #detailPage:has(.artboard img.enlarged) {
-    background: #000 url("images/site-background.jpg?v=2") center / cover no-repeat !important;
+    background: #000 url("images/site-background.jpg?v=3") center / cover no-repeat !important;
 }
 
 /* Let the background show through the black parts of the
