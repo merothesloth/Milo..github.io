@@ -482,8 +482,91 @@ document.addEventListener("DOMContentLoaded", () => {
             artworks.forEach(other => {
                 other.classList.remove("dimmed", "hovered");
             });
+            hideVignette();
+        });
+
+        piece.addEventListener("mouseenter", () => {
+            if (!artworkOpen) showVignette(piece);
         });
     });
+
+    /* --------------------------------------------------
+       HOVER VIGNETTE
+       Centres a clear area on the hovered artwork and
+       fades everything else to black.
+    -------------------------------------------------- */
+    const vignette = document.querySelector("#hoverVignette");
+    let vignettePiece = null;
+
+    function placeVignette() {
+        if (!vignette || !vignettePiece) return;
+        const box = vignettePiece.getBoundingClientRect();
+        vignette.style.setProperty("--vignette-x", `${box.left + box.width / 2}px`);
+        vignette.style.setProperty("--vignette-y", `${box.top + box.height / 2}px`);
+        vignette.style.setProperty("--vignette-w", `${box.width * 1.15}px`);
+        vignette.style.setProperty("--vignette-h", `${box.height * 0.95}px`);
+    }
+
+    function showVignette(piece) {
+        vignettePiece = piece;
+        placeVignette();
+        if (vignette) vignette.classList.add("is-visible");
+    }
+
+    function hideVignette() {
+        if (vignette) vignette.classList.remove("is-visible");
+    }
+
+    if (gallery) gallery.addEventListener("scroll", placeVignette, { passive: true });
+    window.addEventListener("resize", placeVignette);
+
+    /* --------------------------------------------------
+       BLUR BEHIND ARTWORKS
+       One soft-edged blur patch sits behind each artwork,
+       so the animation is blurred where it passes behind
+       an artwork or its text. Stronger while hovered.
+    -------------------------------------------------- */
+    const blurLayer = document.querySelector("#blurPatches");
+    const blurPatches = artworks.map(() => {
+        const patch = document.createElement("div");
+        patch.className = "blur-patch";
+        if (blurLayer) blurLayer.appendChild(patch);
+        return patch;
+    });
+    const BLUR_PADDING = 28;
+
+    function placeBlurPatches() {
+        artworks.forEach((piece, index) => {
+            const box = piece.getBoundingClientRect();
+            const patch = blurPatches[index];
+            patch.style.width = `${box.width + BLUR_PADDING * 2}px`;
+            patch.style.height = `${box.height + BLUR_PADDING * 2}px`;
+            patch.style.transform = `translate(${box.left - BLUR_PADDING}px, ${box.top - BLUR_PADDING}px)`;
+            patch.classList.toggle("is-hovered", piece.classList.contains("hovered"));
+        });
+    }
+
+    let blurFrame = null;
+    function scheduleBlurPatches() {
+        if (blurFrame !== null) return;
+        blurFrame = requestAnimationFrame(() => {
+            blurFrame = null;
+            placeBlurPatches();
+        });
+    }
+
+    placeBlurPatches();
+    if (gallery) gallery.addEventListener("scroll", scheduleBlurPatches, { passive: true });
+    window.addEventListener("resize", scheduleBlurPatches);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleBlurPatches);
+    artworks.forEach(piece => {
+        piece.addEventListener("mouseenter", scheduleBlurPatches);
+        piece.addEventListener("mouseleave", scheduleBlurPatches);
+        piece.addEventListener("transitionend", scheduleBlurPatches);
+        const image = piece.querySelector("img");
+        if (image && !image.complete) image.addEventListener("load", scheduleBlurPatches, { once: true });
+    });
+    document.body.addEventListener("transitionend", scheduleBlurPatches);
 
     /* Play the chrome animations at ANIMATION_SPEED. */
     document.querySelectorAll("#bottomAnimation video").forEach(video => {
