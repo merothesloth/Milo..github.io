@@ -2365,11 +2365,10 @@ body.is-loading #gallery {
 
 /* ======================================================
    BOTTOM ANIMATION
-   Cuts through the front page: it floats over everything
-   (artworks and text included), only its bright parts
-   show (mix-blend-mode: screen makes the black vanish),
-   and it runs off the right and bottom edges of the
-   screen. Clicks pass straight through it.
+   Runs behind the artworks and off the right and bottom
+   edges of the screen. Where it passes behind an artwork
+   or its text, that part is blurred and dimmed so the
+   text stays readable. Clicks pass straight through it.
    Video: images/bottom-animation.mp4
 
    Adjust:
@@ -2382,42 +2381,25 @@ body.is-loading #gallery {
 ====================================================== */
 
 #bottomAnimation {
-    /* Right-hand animation */
     --bottom-animation-width: 90vw;
     --bottom-animation-left: 50vw;
     --bottom-animation-top: 55vh;
 
-    /* Left-hand, upside-down copy */
-    --left-animation-width: 90vw;
-    --left-animation-left: -55vw;
-    --left-animation-top: 8vh;
-
-    position: fixed;
+    position: absolute;
     inset: 0;
     overflow: hidden;
     pointer-events: none;
-    z-index: 20;
-    mix-blend-mode: screen;
+    z-index: 1;
 }
 
 #bottomAnimation video {
     display: block;
     position: absolute;
-    height: auto;
-    max-width: none;
-}
-
-#bottomAnimation .animation-right {
     top: var(--bottom-animation-top);
     left: var(--bottom-animation-left);
     width: var(--bottom-animation-width);
-}
-
-#bottomAnimation .animation-left {
-    top: var(--left-animation-top);
-    left: var(--left-animation-left);
-    width: var(--left-animation-width);
-    transform: rotate(180deg);
+    height: auto;
+    max-width: none;
 }
 
 @media (max-width: 768px) {
@@ -2425,8 +2407,90 @@ body.is-loading #gallery {
         --bottom-animation-width: 150vw;
         --bottom-animation-left: 30vw;
         --bottom-animation-top: 62vh;
-        --left-animation-width: 150vw;
-        --left-animation-left: -115vw;
-        --left-animation-top: 4vh;
     }
 }
+
+/* Artworks sit above the animation, blur and vignette. */
+#gallery {
+    z-index: 4;
+}
+
+/* Blur and dim the animation wherever it passes behind an
+   artwork or its text. script.js places one soft-edged
+   patch behind each artwork. Change the numbers to adjust:
+   blur(px) = how blurry, brightness = how dark (1 = none). */
+#blurPatches {
+    --behind-blur: 4px;
+    --behind-dim: .6;
+    --hover-blur: 10px;
+    --hover-dim: .35;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.blur-patch {
+    position: absolute;
+    left: 0;
+    top: 0;
+    -webkit-backdrop-filter: blur(var(--behind-blur)) brightness(var(--behind-dim));
+    backdrop-filter: blur(var(--behind-blur)) brightness(var(--behind-dim));
+    -webkit-mask-image:
+        linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent),
+        linear-gradient(to bottom, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+    -webkit-mask-composite: source-in;
+    mask-image:
+        linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent),
+        linear-gradient(to bottom, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+    mask-composite: intersect;
+}
+
+/* Hovered artwork: the animation behind it is blurred more. */
+.blur-patch.is-hovered {
+    -webkit-backdrop-filter: blur(var(--hover-blur)) brightness(var(--hover-dim));
+    backdrop-filter: blur(var(--hover-blur)) brightness(var(--hover-dim));
+}
+
+/* The artwork's black background turns see-through, so the
+   blurred animation shows behind it instead of a black box. */
+.artPiece img {
+    background: transparent;
+    mix-blend-mode: lighten;
+}
+
+
+
+/* ======================================================
+   HOVER VIGNETTE
+   While hovering an artwork, everything around it fades
+   to black so that one artwork stands on its own.
+   script.js moves the clear centre onto the artwork.
+====================================================== */
+
+#hoverVignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 3;
+    opacity: 0;
+    transition: opacity .45s ease;
+    background: radial-gradient(
+        ellipse var(--vignette-w, 30vw) var(--vignette-h, 60vh)
+            at var(--vignette-x, 50%) var(--vignette-y, 50%),
+        rgba(0, 0, 0, 0) 0%,
+        rgba(0, 0, 0, .55) 55%,
+        rgba(0, 0, 0, .95) 100%
+    );
+}
+
+#hoverVignette.is-visible {
+    opacity: 1;
+}
+
+@media (hover: none) {
+    #hoverVignette {
+        display: none;
+    }
+}
+
