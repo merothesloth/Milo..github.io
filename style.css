@@ -2387,7 +2387,7 @@ body.is-loading #gallery {
 
     --left-animation-width: 28vw;
     --left-animation-left: 0vw;
-    --left-animation-bottom: -6vh;
+    --left-animation-bottom: -20vh;
 
     position: absolute;
     inset: 0;
