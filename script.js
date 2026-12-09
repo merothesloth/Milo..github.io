@@ -522,27 +522,49 @@ document.addEventListener("DOMContentLoaded", () => {
 
     /* --------------------------------------------------
        BLUR BEHIND ARTWORKS
-       One soft-edged blur patch sits behind each artwork,
-       so the animation is blurred where it passes behind
-       an artwork or its text. Stronger while hovered.
+       One soft-edged blur band stretches across the whole
+       row of artworks, connecting them, so the animation
+       is blurred wherever it passes behind the artworks,
+       their text or the gaps between them. While an
+       artwork is hovered, an extra patch blurs it more.
     -------------------------------------------------- */
     const blurLayer = document.querySelector("#blurPatches");
+    const blurBand = document.createElement("div");
+    blurBand.className = "blur-patch blur-band";
+    if (blurLayer) blurLayer.appendChild(blurBand);
+
     const blurPatches = artworks.map(() => {
         const patch = document.createElement("div");
-        patch.className = "blur-patch";
+        patch.className = "blur-patch blur-hover";
         if (blurLayer) blurLayer.appendChild(patch);
         return patch;
     });
     const BLUR_PADDING = 28;
 
+    function placePatch(patch, left, top, right, bottom) {
+        patch.style.width = `${right - left + BLUR_PADDING * 2}px`;
+        patch.style.height = `${bottom - top + BLUR_PADDING * 2}px`;
+        patch.style.transform = `translate(${left - BLUR_PADDING}px, ${top - BLUR_PADDING}px)`;
+    }
+
     function placeBlurPatches() {
+        if (!artworks.length) return;
+        const boxes = artworks.map(piece => piece.getBoundingClientRect());
+
+        /* The band: from the first artwork to the last. */
+        placePatch(
+            blurBand,
+            Math.min(...boxes.map(box => box.left)),
+            Math.min(...boxes.map(box => box.top)),
+            Math.max(...boxes.map(box => box.right)),
+            Math.max(...boxes.map(box => box.bottom))
+        );
+
+        /* Extra blur behind the hovered artwork. */
         artworks.forEach((piece, index) => {
-            const box = piece.getBoundingClientRect();
-            const patch = blurPatches[index];
-            patch.style.width = `${box.width + BLUR_PADDING * 2}px`;
-            patch.style.height = `${box.height + BLUR_PADDING * 2}px`;
-            patch.style.transform = `translate(${box.left - BLUR_PADDING}px, ${box.top - BLUR_PADDING}px)`;
-            patch.classList.toggle("is-hovered", piece.classList.contains("hovered"));
+            const box = boxes[index];
+            placePatch(blurPatches[index], box.left, box.top, box.right, box.bottom);
+            blurPatches[index].classList.toggle("is-hovered", piece.classList.contains("hovered"));
         });
     }
 

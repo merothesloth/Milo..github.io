@@ -2416,8 +2416,9 @@ body.is-loading #gallery {
 }
 
 /* Blur and dim the animation wherever it passes behind an
-   artwork or its text. script.js places one soft-edged
-   patch behind each artwork. Change the numbers to adjust:
+   artwork, its text or the gaps between artworks.
+   script.js stretches one soft-edged band across the
+   whole row of artworks. Change the numbers to adjust:
    blur(px) = how blurry, brightness = how dark (1 = none). */
 #blurPatches {
     --behind-blur: 4px;
@@ -2446,10 +2447,16 @@ body.is-loading #gallery {
     mask-composite: intersect;
 }
 
-/* Hovered artwork: the animation behind it is blurred more. */
-.blur-patch.is-hovered {
+/* Hovered artwork: an extra patch on top of the band blurs
+   the animation behind it more. Hidden when not hovered. */
+.blur-patch.blur-hover {
+    display: none;
     -webkit-backdrop-filter: blur(var(--hover-blur)) brightness(var(--hover-dim));
     backdrop-filter: blur(var(--hover-blur)) brightness(var(--hover-dim));
+}
+
+.blur-patch.blur-hover.is-hovered {
+    display: block;
 }
 
 /* The artwork's black background turns see-through, so the
