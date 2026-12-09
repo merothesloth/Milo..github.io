@@ -2437,13 +2437,57 @@ body.is-loading #gallery {
     top: 0;
     -webkit-backdrop-filter: blur(var(--behind-blur)) brightness(var(--behind-dim));
     backdrop-filter: blur(var(--behind-blur)) brightness(var(--behind-dim));
+    /* --blur-fade: how far the blur takes to fade in and out
+       at its edges. Bigger = more gradual. (Keep it the same
+       as BLUR_PADDING in script.js.) */
+    --blur-fade: 110px;
     -webkit-mask-image:
-        linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent),
-        linear-gradient(to bottom, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+        linear-gradient(to right,
+            transparent 0,
+            rgba(0,0,0,.15) calc(var(--blur-fade) * .25),
+            rgba(0,0,0,.45) calc(var(--blur-fade) * .5),
+            rgba(0,0,0,.8) calc(var(--blur-fade) * .75),
+            #000 var(--blur-fade),
+            #000 calc(100% - var(--blur-fade)),
+            rgba(0,0,0,.8) calc(100% - var(--blur-fade) * .75),
+            rgba(0,0,0,.45) calc(100% - var(--blur-fade) * .5),
+            rgba(0,0,0,.15) calc(100% - var(--blur-fade) * .25),
+            transparent 100%),
+        linear-gradient(to bottom,
+            transparent 0,
+            rgba(0,0,0,.15) calc(var(--blur-fade) * .25),
+            rgba(0,0,0,.45) calc(var(--blur-fade) * .5),
+            rgba(0,0,0,.8) calc(var(--blur-fade) * .75),
+            #000 var(--blur-fade),
+            #000 calc(100% - var(--blur-fade)),
+            rgba(0,0,0,.8) calc(100% - var(--blur-fade) * .75),
+            rgba(0,0,0,.45) calc(100% - var(--blur-fade) * .5),
+            rgba(0,0,0,.15) calc(100% - var(--blur-fade) * .25),
+            transparent 100%);
     -webkit-mask-composite: source-in;
     mask-image:
-        linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent),
-        linear-gradient(to bottom, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+        linear-gradient(to right,
+            transparent 0,
+            rgba(0,0,0,.15) calc(var(--blur-fade) * .25),
+            rgba(0,0,0,.45) calc(var(--blur-fade) * .5),
+            rgba(0,0,0,.8) calc(var(--blur-fade) * .75),
+            #000 var(--blur-fade),
+            #000 calc(100% - var(--blur-fade)),
+            rgba(0,0,0,.8) calc(100% - var(--blur-fade) * .75),
+            rgba(0,0,0,.45) calc(100% - var(--blur-fade) * .5),
+            rgba(0,0,0,.15) calc(100% - var(--blur-fade) * .25),
+            transparent 100%),
+        linear-gradient(to bottom,
+            transparent 0,
+            rgba(0,0,0,.15) calc(var(--blur-fade) * .25),
+            rgba(0,0,0,.45) calc(var(--blur-fade) * .5),
+            rgba(0,0,0,.8) calc(var(--blur-fade) * .75),
+            #000 var(--blur-fade),
+            #000 calc(100% - var(--blur-fade)),
+            rgba(0,0,0,.8) calc(100% - var(--blur-fade) * .75),
+            rgba(0,0,0,.45) calc(100% - var(--blur-fade) * .5),
+            rgba(0,0,0,.15) calc(100% - var(--blur-fade) * .25),
+            transparent 100%);
     mask-composite: intersect;
 }
 

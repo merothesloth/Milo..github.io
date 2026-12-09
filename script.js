@@ -539,7 +539,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (blurLayer) blurLayer.appendChild(patch);
         return patch;
     });
-    const BLUR_PADDING = 28;
+    const BLUR_PADDING = 110; /* same as --blur-fade in style.css */
 
     function placePatch(patch, left, top, right, bottom) {
         patch.style.width = `${right - left + BLUR_PADDING * 2}px`;
