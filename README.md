@@ -24,4 +24,4 @@ The looping animation at the bottom of the front page is `images/bottom-animatio
 - It fills the full width and is cropped top and bottom to fit, so keep the shape centred.
 - It runs behind the artworks (blurred where it passes behind them) and off the right and bottom edges. Size and position: `--bottom-animation-width`, `--bottom-animation-left` and `--bottom-animation-top` in `style.css`. Speed: `ANIMATION_SPEED` in `script.js`.
 - The curled end of the first render (mirrored and cropped) (`images/bottom-animation-left.mp4`) sits in the bottom left. Size and position: `--left-animation-width`, `--left-animation-left` and `--left-animation-bottom` in `style.css`.
-- Site background: `images/site-background.jpg`, darkened to 10% brightness (same as 10% opacity on black). To change it, replace that file with a new image darkened the same way.
+- Site background: `images/site-background.jpg`, darkened to 5% brightness (same as 5% opacity on black). To change it, replace that file with a new image darkened the same way.
