@@ -2777,12 +2777,28 @@ body.intro-playing {
     color: #bbb;
 }
 
-#sigilView .sigil-video {
+#sigilView .sigil-stage {
     flex: 1;
     min-height: 0;
     width: 100%;
     margin-top: clamp(12px, 2vw, 28px);
-    object-fit: contain;
+}
+
+/* The frozen animation frame. Lightened onto the dark
+   layer so its black background disappears. */
+#sigilFrame {
+    position: fixed;
+    z-index: 9001;
+    left: 0;
+    top: 0;
+    transform-origin: 0 0;
+    mix-blend-mode: lighten;
+    pointer-events: none;
+    will-change: transform;
+}
+
+#sigilFrame[hidden] {
+    display: none;
 }
 
 #sigilView .sigil-close {

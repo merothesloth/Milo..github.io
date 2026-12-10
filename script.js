@@ -722,7 +722,6 @@ document.addEventListener("DOMContentLoaded", () => {
        ribs, not the empty black around them) opens it.
     -------------------------------------------------- */
     const sigil = document.querySelector("#sigilView");
-    const sigilVideo = sigil && sigil.querySelector(".sigil-video");
     const sigilTitle = sigil && sigil.querySelector(".sigil-title");
     const sigilBackdrop = document.querySelector("#sigilBackdrop");
     const chromeVideos = Array.from(document.querySelectorAll("#bottomAnimation video"));
@@ -757,31 +756,82 @@ document.addEventListener("DOMContentLoaded", () => {
         sigilTitle.style.fontSize = Math.min(size, window.innerHeight * 0.3) + "px";
     };
 
+    /* Opening: the right-hand animation freezes on its
+       current frame and glides into the middle, shown whole.
+       Closing: it glides back and carries on playing. */
+    const sigilFrame = document.querySelector("#sigilFrame");
+    const sigilStage = sigil && sigil.querySelector(".sigil-stage");
+    const rightVideo = document.querySelector("#bottomAnimation .animation-right");
+    const SIGIL_MOVE = reduceMotion ? 0 : 750;
     let sigilOpen = false;
+    let sigilBusy = false;
+
+    const centreRect = () => {
+        const box = sigilStage.getBoundingClientRect();
+        const ratio = rightVideo.videoWidth / rightVideo.videoHeight || 1696 / 860;
+        let width = box.width;
+        let height = width / ratio;
+        if (height > box.height) { height = box.height; width = height * ratio; }
+        return { left: box.left + (box.width - width) / 2, top: box.top + (box.height - height) / 2, width, height };
+    };
+    const placeFrame = rect => {
+        sigilFrame.style.left = rect.left + "px";
+        sigilFrame.style.top = rect.top + "px";
+        sigilFrame.style.width = rect.width + "px";
+        sigilFrame.style.height = rect.height + "px";
+    };
+    /* Animate from one rect to the frame's current place. */
+    const glideFrom = (from, done) => {
+        const to = sigilFrame.getBoundingClientRect();
+        sigilFrame.style.transition = "none";
+        sigilFrame.style.transform =
+            "translate(" + (from.left - to.left) + "px," + (from.top - to.top) + "px) " +
+            "scale(" + (from.width / to.width) + "," + (from.height / to.height) + ")";
+        sigilFrame.getBoundingClientRect();
+        sigilFrame.style.transition = "transform " + SIGIL_MOVE + "ms cubic-bezier(.65,0,.25,1)";
+        sigilFrame.style.transform = "none";
+        setTimeout(done, SIGIL_MOVE + 30);
+    };
+
     const openSigil = () => {
-        if (!sigil || sigilOpen) return;
+        if (!sigil || !rightVideo || sigilOpen || sigilBusy || !rightVideo.videoWidth) return;
         sigilOpen = true;
+        sigilBusy = true;
+        rightVideo.pause();
+        sigilFrame.width = rightVideo.videoWidth;
+        sigilFrame.height = rightVideo.videoHeight;
+        sigilFrame.getContext("2d").drawImage(rightVideo, 0, 0);
+        const start = rightVideo.getBoundingClientRect();
+
         sigil.hidden = false;
         sigilBackdrop.hidden = false;
-        if (!sigilVideo.src) sigilVideo.src = sigilVideo.dataset.src;
-        sigilVideo.playbackRate = ANIMATION_SPEED;
-        sigilVideo.addEventListener("loadedmetadata", () => { sigilVideo.playbackRate = ANIMATION_SPEED; }, { once: true });
-        if (!reduceMotion) sigilVideo.play().catch(() => {});
+        sigilFrame.hidden = false;
         fitSigilTitle();
-        if (document.fonts) document.fonts.ready.then(fitSigilTitle);
+        if (document.fonts) document.fonts.ready.then(() => { if (sigilOpen) { fitSigilTitle(); if (!sigilBusy) placeFrame(centreRect()); } });
+        placeFrame(centreRect());
+        rightVideo.style.visibility = "hidden";
+        glideFrom(start, () => { sigilBusy = false; });
         requestAnimationFrame(() => {
             sigil.classList.add("is-open");
             sigilBackdrop.classList.add("is-open");
         });
     };
     const closeSigil = () => {
-        if (!sigilOpen) return;
+        if (!sigilOpen || sigilBusy) return;
         sigilOpen = false;
+        sigilBusy = true;
         sigil.classList.remove("is-open");
         sigilBackdrop.classList.remove("is-open");
-        setTimeout(() => {
-            if (!sigilOpen) { sigil.hidden = true; sigilBackdrop.hidden = true; sigilVideo.pause(); }
-        }, 350);
+        const centre = sigilFrame.getBoundingClientRect();
+        placeFrame(rightVideo.getBoundingClientRect());
+        glideFrom(centre, () => {
+            rightVideo.style.visibility = "";
+            if (!reduceMotion) rightVideo.play().catch(() => {});
+            sigilFrame.hidden = true;
+            sigil.hidden = true;
+            sigilBackdrop.hidden = true;
+            sigilBusy = false;
+        });
     };
 
     if (sigil && galleryPageEl) {
@@ -800,7 +850,7 @@ document.addEventListener("DOMContentLoaded", () => {
             });
         });
         sigil.addEventListener("click", event => {
-            if (event.target !== sigilVideo && event.target !== sigilTitle) closeSigil();
+            if (event.target !== sigilTitle) closeSigil();
         });
         sigil.querySelector(".sigil-close").addEventListener("click", closeSigil);
         document.addEventListener("keydown", event => {
@@ -809,7 +859,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 closeSigil();
             }
         }, true);
-        window.addEventListener("resize", () => { if (sigilOpen) fitSigilTitle(); });
+        window.addEventListener("resize", () => {
+            if (!sigilOpen) return;
+            fitSigilTitle();
+            if (!sigilBusy) placeFrame(centreRect());
+        });
     }
 
     /* --------------------------------------------------

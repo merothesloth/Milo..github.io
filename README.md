@@ -36,7 +36,7 @@ The dropdown in the top right lists `COLLABORATORS` in `script.js`. Add one line
 
 ## Metallic Sigilism view
 
-Clicking on either chrome animation on the homepage opens the right-hand one full screen.
+Clicking on either chrome animation on the homepage freezes the right-hand one on its current frame and glides it into the middle of the screen, shown whole. Closing glides it back and it carries on playing from the same moment. Glide speed: `SIGIL_MOVE` in `script.js`.
 
 ## Hover animations
 
