@@ -768,6 +768,28 @@ document.addEventListener("DOMContentLoaded", () => {
         } else {
             collabMenu.innerHTML = '<li class="collab-empty">Links coming soon</li>';
         }
+        /* Line Collaborators up with the Milo logo: its text
+           sits on the logo's baseline, and it is as far from
+           the right edge as the logo is from the left. */
+        const logo = document.querySelector("#introGif");
+        const LOGO_LEFT = 78 / 1920;      // logo's left edge inside the GIF
+        const LOGO_BASELINE = 815 / 1080; // bottom of "Milo." inside the GIF
+        const alignCollab = () => {
+            if (!logo || !logo.offsetWidth) return;
+            const r = logo.getBoundingClientRect();
+            collab.style.right = (r.left + r.width * LOGO_LEFT) + "px";
+            const baseline = r.top + r.height * LOGO_BASELINE;
+            const probe = document.createElement("span");
+            probe.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline";
+            collabToggle.appendChild(probe);
+            const offset = probe.getBoundingClientRect().top - collabToggle.getBoundingClientRect().top;
+            probe.remove();
+            collab.style.top = (baseline - offset) + "px";
+        };
+        alignCollab();
+        window.addEventListener("resize", alignCollab);
+        if (logo) logo.addEventListener("load", alignCollab);
+        if (document.fonts) document.fonts.ready.then(alignCollab);
         const setCollab = open => {
             collabToggle.setAttribute("aria-expanded", String(open));
             collabMenu.hidden = !open;
