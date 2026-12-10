@@ -28,7 +28,7 @@ The looping animation at the bottom of the front page is `images/bottom-animatio
 
 ## Opening intro
 
-The site opens on black with `images/intro.gif` full screen. When it finishes it holds for a second, zooms into the period and fades into the homepage. Click or press any key to skip. Timing is at the top of `script.js` (`INTRO_GIF_LENGTH`, `INTRO_HOLD`, `INTRO_ZOOM`). If the GIF is replaced, update `INTRO_GIF_LENGTH` and `INTRO_DOT` (where the period is, in % of the GIF).
+The site opens on black with `images/intro.gif` full screen. When it finishes, the period becomes a window showing the portfolio; after a second it zooms into the period until the portfolio fills the screen (no fade). Click or press any key to skip. Timing is at the top of `script.js` (`INTRO_GIF_LENGTH`, `INTRO_HOLD`, `INTRO_ZOOM`). If the GIF is replaced, update `INTRO_GIF_LENGTH` and `INTRO_DOT` (where the period is, in % of the GIF).
 
 ## Collaborators
 
