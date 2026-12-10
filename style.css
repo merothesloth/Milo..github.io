@@ -2572,13 +2572,13 @@ body.is-loading #gallery {
    SITE BACKGROUND IMAGE
    images/site-background.jpg, shown behind both pages.
    The fade is baked into the image: darker and middle
-   parts at about 25% opacity, easing off so the brightest
+   parts at about 20% opacity, easing off so the brightest
    parts top out at 10%.
 ====================================================== */
 #galleryPage,
 #detailPage,
 #detailPage:has(.artboard img.enlarged) {
-    background: #000 url("images/site-background.jpg?v=4") center / cover no-repeat !important;
+    background: #000 url("images/site-background.jpg?v=5") center / cover no-repeat !important;
 }
 
 /* Let the background show through the black parts of the
@@ -2865,4 +2865,42 @@ body:has(#detailPage.active) #collab {
     z-index: 9999;
     border-radius: 50%;
     pointer-events: none;
+}
+
+
+/* Descriptions are only shown on the detail pages (they are
+   still in index.html, which is where the detail page reads
+   them from). */
+.artPiece p {
+    display: none !important;
+}
+
+
+/* ======================================================
+   DETAIL PAGE TITLE AND SUBHEADING
+   The title shuffles through fonts, like the logo, then
+   settles. The subheading types itself out underneath.
+   Both line up with the left edge of the Milo logo.
+   Titles are set in DETAIL_TITLES in script.js.
+====================================================== */
+#detailPage #detailTitle.is-morphing {
+    white-space: nowrap;
+}
+
+#detailTitle .morph-letter {
+    display: inline-block;
+    transition: none;
+}
+
+#detailTitle .morph-letter.is-space {
+    width: .3em;
+}
+
+#detailPage #detailText.typing::after {
+    content: "_";
+    animation: detail-caret .8s steps(1) infinite;
+}
+
+@keyframes detail-caret {
+    50% { opacity: 0; }
 }

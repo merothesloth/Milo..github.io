@@ -24,7 +24,7 @@ The looping animation at the bottom of the front page is `images/bottom-animatio
 - It fills the full width and is cropped top and bottom to fit, so keep the shape centred.
 - It runs behind the artworks (blurred where it passes behind them) and off the right and bottom edges. Size and position: `--bottom-animation-width`, `--bottom-animation-left` and `--bottom-animation-top` in `style.css`. Speed: `ANIMATION_SPEED` in `script.js`.
 - The curled end of the first render (mirrored and cropped) (`images/bottom-animation-left.mp4`) sits in the bottom left. Size and position: `--left-animation-width`, `--left-animation-left` and `--left-animation-bottom` in `style.css`.
-- Site background: `images/site-background.jpg`, faded into black: about 25% opacity in the darker parts, with the brightest parts capped at 10%.
+- Site background: `images/site-background.jpg`, faded into black: about 20% opacity in the darker parts, with the brightest parts capped at 10%.
 
 ## Opening intro
 
@@ -41,3 +41,11 @@ Clicking on either chrome animation on the homepage freezes the right-hand one o
 ## Hover animations
 
 Put a short looping MP4 (black background, about 800 x 800) in `images/hover/` and set its path in `HOVER_ANIMATIONS` in `script.js`, e.g. `1: "images/hover/art1.mp4"`. It plays over that artwork while hovering.
+
+## Detail page titles
+
+Each detail page opens with its title shuffling through fonts (like the logo) and settling in the header font, then the subheading types itself out. Both line up with the left edge of the Milo logo.
+
+- Titles: `DETAIL_TITLES` in `script.js`.
+- Subheadings: the description for that artwork in `index.html` (hidden on the homepage, shown on the detail page).
+- Animation: `TITLE_SHUFFLE` (how long, in ms) and `TITLE_FONTS` (which fonts it shuffles through).
