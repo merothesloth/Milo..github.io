@@ -44,8 +44,7 @@ Put a short looping MP4 (black background, about 800 x 800) in `images/hover/` a
 
 ## Detail page titles
 
-Each detail page opens with its title shuffling through fonts (like the logo) and settling in the header font, then the subheading types itself out. Both line up with the left edge of the Milo logo.
+Each detail page shows its title, with the subheading typing itself out underneath. Both line up with the left edge of the Milo logo.
 
 - Titles: `DETAIL_TITLES` in `script.js`.
 - Subheadings: the description for that artwork in `index.html` (hidden on the homepage, shown on the detail page).
-- Animation: `TITLE_SHUFFLE` (how long, in ms) and `TITLE_FONTS` (which fonts it shuffles through).
