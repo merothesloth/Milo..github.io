@@ -2890,3 +2890,47 @@ body:has(#detailPage.active) #collab {
 @keyframes detail-caret {
     50% { opacity: 0; }
 }
+
+
+/* ======================================================
+   CENTRED TITLES
+   Homepage titles sit centred under their artwork, and the
+   detail page title is centred under its cover image. The
+   detail subheading stays lined up with the logo.
+====================================================== */
+.artPiece h2 {
+    text-align: center !important;
+}
+
+#detailPage #detailTitle {
+    text-align: center !important;
+}
+
+
+/* ======================================================
+   FOCUS HEADING
+   When a detail image is clicked, its title appears where
+   the logo is, at the logo's size, as if replacing it.
+   The text is the image's title in DETAIL_INFO (script.js),
+   or the page title if it has none.
+====================================================== */
+#focusHeading {
+    position: fixed;
+    z-index: 5001;
+    margin: 0;
+    color: #fff;
+    font-family: "pf-expo", Arial, sans-serif;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+#focusHeading[hidden] {
+    display: none;
+}
+
+#intro.is-replaced {
+    opacity: 0 !important;
+    pointer-events: none;
+}

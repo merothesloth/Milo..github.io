@@ -48,3 +48,7 @@ Each detail page shows its title, with the subheading typing itself out undernea
 
 - Titles: `DETAIL_TITLES` in `script.js`.
 - Subheadings: the description for that artwork in `index.html` (hidden on the homepage, shown on the detail page).
+
+## Focus heading
+
+When a detail image is clicked, the logo is replaced by a large title at the same size and position. The text is that image's `title` in `DETAIL_INFO` in `script.js`; if it has none, the page title is used. Click the title to go back.
