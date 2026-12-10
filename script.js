@@ -29,7 +29,7 @@ const DETAIL_IMAGES = {
    Leave either one as "" if you don't want it.
 ====================================================== */
 const DETAIL_INFO = {
-    "1-1":  { title: "", text: "flower inspired amazing cool stuff" },
+    "1-1":  { title: "Title", text: "flower inspired amazing cool stuff" },
     "1-2":  { title: "", text: "" },
     "1-3":  { title: "", text: "" },
     "1-4":  { title: "", text: "" },
@@ -325,6 +325,30 @@ document.addEventListener("DOMContentLoaded", () => {
         const baselineOffset = probe.getBoundingClientRect().top - focusHeading.getBoundingClientRect().top;
         probe.remove();
         focusHeading.style.top = (r.top + r.height * LOGO_M_BOTTOM - baselineOffset) + "px";
+        placeFocusInfo();
+    }
+    /* Header and text start under the big title, lined up
+       with its left edge (on wide screens). */
+    function placeFocusInfo() {
+        focusInfo.style.removeProperty("top");
+        focusInfo.style.removeProperty("left");
+        focusDescription.style.removeProperty("max-height");
+        focusInfo.style.removeProperty("margin-top");
+        if (focusHeading.hidden) return;
+        if (getComputedStyle(focusInfo).position !== "absolute") {
+            /* Phones: push the header down below the big title. */
+            const gap = focusHeading.getBoundingClientRect().bottom + 16 - focusInfo.getBoundingClientRect().top;
+            if (gap > 0) focusInfo.style.setProperty("margin-top", gap + "px", "important");
+            return;
+        }
+        const parent = focusInfo.offsetParent || detailLayout;
+        const parentRect = parent.getBoundingClientRect();
+        const headingRect = focusHeading.getBoundingClientRect();
+        const top = headingRect.bottom + window.innerHeight * 0.06 - parentRect.top;
+        focusInfo.style.setProperty("top", top + "px", "important");
+        focusInfo.style.setProperty("left", (headingRect.left - parentRect.left) + "px", "important");
+        const textTop = focusDescription.getBoundingClientRect().top;
+        focusDescription.style.maxHeight = Math.max(window.innerHeight - textTop - 40, 120) + "px";
     }
     function showFocusHeading(text) {
         if (!text) { hideFocusHeading(); return; }
@@ -345,11 +369,12 @@ document.addEventListener("DOMContentLoaded", () => {
         const key = gridImage.dataset.detailKey;
         const info = DETAIL_INFO[key] || {};
 
-        /* The title takes the logo's place, at the logo's
-           size (no typing). The small title stays hidden. */
-        focusTitle.textContent = "";
-        focusTitle.hidden = true;
-        showFocusHeading(info.title || detailTitle.textContent);
+        /* The page title takes the logo's place, at the
+           logo's size (no typing). Below it: the image's own
+           header (its title in DETAIL_INFO), then its text. */
+        focusTitle.textContent = info.title || "";
+        focusTitle.hidden = !info.title;
+        showFocusHeading(detailTitle.textContent);
 
         /* Show the grid copy straight away, then swap in
            the sharper large copy once it has loaded. */
@@ -369,6 +394,8 @@ document.addEventListener("DOMContentLoaded", () => {
         detailPage.classList.add("focused");
         typeText(info.text || "");
         focusView.focus({ preventScroll: true });
+        detailPage.scrollTop = 0;
+        placeFocusInfo();
     }
 
     function closeFocus() {
