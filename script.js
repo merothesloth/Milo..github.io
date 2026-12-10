@@ -30,36 +30,36 @@ const DETAIL_IMAGES = {
 ====================================================== */
 const DETAIL_INFO = {
     "1-1":  { title: "Title", text: "flower inspired amazing cool stuff" },
-    "1-2":  { title: "", text: "" },
-    "1-3":  { title: "", text: "" },
-    "1-4":  { title: "", text: "" },
-    "1-5":  { title: "", text: "" },
-    "1-6":  { title: "", text: "" },
-    "1-20": { title: "", text: "" },
-    "1-21": { title: "", text: "" },
+    "1-2":  { title: "Title", text: "" },
+    "1-3":  { title: "Title", text: "" },
+    "1-4":  { title: "Title", text: "" },
+    "1-5":  { title: "Title", text: "" },
+    "1-6":  { title: "Title", text: "" },
+    "1-20": { title: "Title", text: "" },
+    "1-21": { title: "Title", text: "" },
 
-    "2-1":  { title: "", text: "" },
-    "2-4":  { title: "", text: "" },
-    "2-8":  { title: "", text: "" },
-    "2-9":  { title: "", text: "" },
-    "2-10": { title: "", text: "" },
-    "2-11": { title: "", text: "" },
-    "2-12": { title: "", text: "" },
-    "2-14": { title: "", text: "" },
-    "2-17": { title: "", text: "" },
-    "2-19": { title: "", text: "" },
-    "2-22": { title: "", text: "" },
-    "2-27": { title: "", text: "" },
-    "2-29": { title: "", text: "" },
-    "2-30": { title: "", text: "" },
-    "2-31": { title: "", text: "" },
-    "2-33": { title: "", text: "" },
+    "2-1":  { title: "Title", text: "" },
+    "2-4":  { title: "Title", text: "" },
+    "2-8":  { title: "Title", text: "" },
+    "2-9":  { title: "Title", text: "" },
+    "2-10": { title: "Title", text: "" },
+    "2-11": { title: "Title", text: "" },
+    "2-12": { title: "Title", text: "" },
+    "2-14": { title: "Title", text: "" },
+    "2-17": { title: "Title", text: "" },
+    "2-19": { title: "Title", text: "" },
+    "2-22": { title: "Title", text: "" },
+    "2-27": { title: "Title", text: "" },
+    "2-29": { title: "Title", text: "" },
+    "2-30": { title: "Title", text: "" },
+    "2-31": { title: "Title", text: "" },
+    "2-33": { title: "Title", text: "" },
 
-    "3-1":  { title: "", text: "" },
-    "3-2":  { title: "", text: "" },
-    "3-3":  { title: "", text: "" },
-    "3-4":  { title: "", text: "" },
-    "3-5":  { title: "", text: "" }
+    "3-1":  { title: "Title", text: "" },
+    "3-2":  { title: "Title", text: "" },
+    "3-3":  { title: "Title", text: "" },
+    "3-4":  { title: "Title", text: "" },
+    "3-5":  { title: "Title", text: "" }
 };
 
 /* ======================================================
@@ -73,6 +73,12 @@ const ANIMATION_SPEED = 0.7;
    One line per link, for example:
    { name: "Friend Name", url: "https://their-site.com" },
 ====================================================== */
+/* ======================================================
+   EDIT HERE: ABOUT ME (top-right dropdown)
+   Leave a blank line between paragraphs.
+====================================================== */
+const ABOUT_ME = `Write something about yourself here.`;
+
 const COLLABORATORS = [
     { name: "Alex", url: "https://syrvetra.github.io/GraphicDesignPortfolio/#work" },
     { name: "Derin", url: "http://derinna.com" },
@@ -285,96 +291,39 @@ document.addEventListener("DOMContentLoaded", () => {
     window.addEventListener("resize", alignDetailText);
 
     /* --------------------------------------------------
-       FOCUS HEADING: large title that replaces the logo
-       while a detail image is open.
+       OPEN PHOTO TEXT: the photo's big title sits in the
+       middle of the left side, lined up with the logo,
+       with its text underneath.
     -------------------------------------------------- */
-    const focusHeading = document.createElement("div");
-    focusHeading.id = "focusHeading";
-    focusHeading.setAttribute("role", "button");
-    focusHeading.hidden = true;
-    document.body.appendChild(focusHeading);
-    const introHeader = document.querySelector("#intro");
-    const headingCanvas = document.createElement("canvas").getContext("2d");
-    const LOGO_M_TOP = 364 / 1080;   // top of the "M" inside the GIF
-    const LOGO_M_BOTTOM = 805 / 1080; // bottom of "Milo." inside the GIF
-    const LOGO_EDGE = 78 / 1920;     // left edge of the "M" inside the GIF
-
-    function placeFocusHeading() {
-        if (focusHeading.hidden || !logoImage) return;
-        const r = logoImage.getBoundingClientRect();
-        const capHeight = r.height * (LOGO_M_BOTTOM - LOGO_M_TOP);
-        const style = getComputedStyle(focusHeading);
-        headingCanvas.font = style.fontWeight + " 100px " + style.fontFamily;
-        const ascent = headingCanvas.measureText("M").actualBoundingBoxAscent || 72;
-        let size = 100 * capHeight / ascent;
-        const left = r.left + r.width * LOGO_EDGE;
-        focusHeading.style.left = left + "px";
-        focusHeading.style.fontSize = size + "px";
-        /* Shrink a long title so it still fits on screen. */
-        const room = window.innerWidth - left * 2;
-        const width = focusHeading.getBoundingClientRect().width;
-        if (width > room) {
-            size *= room / width;
-            focusHeading.style.fontSize = size + "px";
-        }
-        /* Sit on the same line as the logo's letters. */
-        const probe = document.createElement("span");
-        probe.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline";
-        focusHeading.appendChild(probe);
-        focusHeading.style.top = "0px";
-        const baselineOffset = probe.getBoundingClientRect().top - focusHeading.getBoundingClientRect().top;
-        probe.remove();
-        focusHeading.style.top = (r.top + r.height * LOGO_M_BOTTOM - baselineOffset) + "px";
-        placeFocusInfo();
-    }
-    /* Header and text start under the big title, lined up
-       with its left edge (on wide screens). */
     function placeFocusInfo() {
-        focusInfo.style.removeProperty("top");
-        focusInfo.style.removeProperty("left");
+        ["top", "left", "width", "margin-top"].forEach(name => focusInfo.style.removeProperty(name));
         focusDescription.style.removeProperty("max-height");
-        focusInfo.style.removeProperty("margin-top");
-        if (focusHeading.hidden) return;
-        if (getComputedStyle(focusInfo).position !== "absolute") {
-            /* Phones: push the header down below the big title. */
-            const gap = focusHeading.getBoundingClientRect().bottom + 16 - focusInfo.getBoundingClientRect().top;
-            if (gap > 0) focusInfo.style.setProperty("margin-top", gap + "px", "important");
-            return;
-        }
-        const parent = focusInfo.offsetParent || detailLayout;
-        const parentRect = parent.getBoundingClientRect();
-        const headingRect = focusHeading.getBoundingClientRect();
-        const top = headingRect.bottom + window.innerHeight * 0.06 - parentRect.top;
+        if (!focusOpen || getComputedStyle(focusInfo).position !== "absolute") return;
+        const parentRect = (focusInfo.offsetParent || detailLayout).getBoundingClientRect();
+        const logoRect = logoImage.getBoundingClientRect();
+        const left = logoRect.left + logoRect.width * (78 / 1920);
+        const imageLeft = focusImage.getBoundingClientRect().left || window.innerWidth / 2;
+        focusInfo.style.setProperty("left", (left - parentRect.left) + "px", "important");
+        focusInfo.style.setProperty("width", Math.max(imageLeft - left - 40, 200) + "px", "important");
+        /* Centre of the title on the middle of the screen. */
+        const titleHeight = focusTitle.hidden ? 0 : focusTitle.getBoundingClientRect().height;
+        const top = window.innerHeight / 2 - titleHeight / 2 - parentRect.top;
         focusInfo.style.setProperty("top", top + "px", "important");
-        focusInfo.style.setProperty("left", (headingRect.left - parentRect.left) + "px", "important");
         const textTop = focusDescription.getBoundingClientRect().top;
         focusDescription.style.maxHeight = Math.max(window.innerHeight - textTop - 40, 120) + "px";
     }
-    function showFocusHeading(text) {
-        if (!text) { hideFocusHeading(); return; }
-        focusHeading.textContent = text;
-        focusHeading.hidden = false;
-        placeFocusHeading();
-        if (document.fonts) document.fonts.ready.then(placeFocusHeading);
-        if (introHeader) introHeader.classList.add("is-replaced");
-    }
-    function hideFocusHeading() {
-        focusHeading.hidden = true;
-        if (introHeader) introHeader.classList.remove("is-replaced");
-    }
-    focusHeading.addEventListener("click", () => closeFocus());
-    window.addEventListener("resize", placeFocusHeading);
+    window.addEventListener("resize", placeFocusInfo);
+    focusImage.addEventListener("load", placeFocusInfo);
+    if (document.fonts) document.fonts.ready.then(placeFocusInfo);
 
     function openFocus(gridImage) {
         const key = gridImage.dataset.detailKey;
         const info = DETAIL_INFO[key] || {};
 
-        /* The page title takes the logo's place, at the
-           logo's size (no typing). Below it: the image's own
-           header (its title in DETAIL_INFO), then its text. */
+        /* The photo's own title (DETAIL_INFO), big, with its
+           text underneath. The logo stays in place. */
         focusTitle.textContent = info.title || "";
         focusTitle.hidden = !info.title;
-        showFocusHeading(detailTitle.textContent);
 
         /* Show the grid copy straight away, then swap in
            the sharper large copy once it has loaded. */
@@ -403,7 +352,6 @@ document.addEventListener("DOMContentLoaded", () => {
         focusOpen = false;
         detailPage.classList.remove("focused");
         typeText("");
-        hideFocusHeading();
     }
 
     /* --------------------------------------------------
@@ -937,19 +885,36 @@ document.addEventListener("DOMContentLoaded", () => {
         window.addEventListener("resize", alignCollab);
         if (logo) logo.addEventListener("load", alignCollab);
         if (document.fonts) document.fonts.ready.then(alignCollab);
-        const setCollab = open => {
-            collabToggle.setAttribute("aria-expanded", String(open));
-            collabMenu.hidden = !open;
+        /* About me text */
+        const aboutToggle = document.querySelector("#aboutToggle");
+        const aboutPanel = document.querySelector("#aboutPanel");
+        if (aboutPanel) {
+            ABOUT_ME.trim().split(/\n\s*\n/).forEach(paragraph => {
+                const p = document.createElement("p");
+                p.textContent = paragraph.trim();
+                aboutPanel.appendChild(p);
+            });
+        }
+        /* One dropdown open at a time. */
+        const menus = [[aboutToggle, aboutPanel], [collabToggle, collabMenu]].filter(([t, m]) => t && m);
+        const setMenu = (toggle, open) => {
+            menus.forEach(([t, m]) => {
+                const isThis = t === toggle && open;
+                t.setAttribute("aria-expanded", String(isThis));
+                m.hidden = !isThis;
+            });
         };
-        collabToggle.addEventListener("click", event => {
-            event.stopPropagation();
-            setCollab(collabMenu.hidden);
+        menus.forEach(([toggle, menu]) => {
+            toggle.addEventListener("click", event => {
+                event.stopPropagation();
+                setMenu(toggle, menu.hidden);
+            });
         });
         document.addEventListener("click", event => {
-            if (!collab.contains(event.target)) setCollab(false);
+            if (!collab.contains(event.target)) setMenu(null, false);
         });
         document.addEventListener("keydown", event => {
-            if (event.key === "Escape") setCollab(false);
+            if (event.key === "Escape") setMenu(null, false);
         });
     }
 

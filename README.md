@@ -24,7 +24,7 @@ The looping animation at the bottom of the front page is `images/bottom-animatio
 - It fills the full width and is cropped top and bottom to fit, so keep the shape centred.
 - It runs behind the artworks (blurred where it passes behind them) and off the right and bottom edges. Size and position: `--bottom-animation-width`, `--bottom-animation-left` and `--bottom-animation-top` in `style.css`. Speed: `ANIMATION_SPEED` in `script.js`.
 - The curled end of the first render (mirrored and cropped) (`images/bottom-animation-left.mp4`) sits in the bottom left. Size and position: `--left-animation-width`, `--left-animation-left` and `--left-animation-bottom` in `style.css`.
-- Site background: `images/site-background.jpg`, faded into black: about 20% opacity in the darker parts, with the brightest parts capped at 10%.
+- Site background: `images/site-background.jpg`, faded into black: about 15% opacity in the darker parts, with the brightest parts capped at 10%.
 
 ## Opening intro
 
@@ -49,6 +49,10 @@ Each detail page shows its title, with the subheading typing itself out undernea
 - Titles: `DETAIL_TITLES` in `script.js`.
 - Subheadings: the description for that artwork in `index.html` (hidden on the homepage, shown on the detail page).
 
-## Focus heading
+## Open photo
 
-When a detail image is clicked, the logo is replaced by the page title at the same size and position. Under it: the image's header (its `title` in `DETAIL_INFO` in `script.js`), then its `text`, both lined up on the left. Click the big title to go back.
+When a detail image is clicked, its title (`title` in `DETAIL_INFO` in `script.js`) shows big in the middle of the left side, lined up with the logo, with its `text` underneath. Every photo has a placeholder title "Title" to replace.
+
+## About me
+
+The "About me" dropdown next to Collaborators shows `ABOUT_ME` in `script.js`. Leave a blank line between paragraphs.
