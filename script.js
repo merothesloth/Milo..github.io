@@ -305,9 +305,9 @@ document.addEventListener("DOMContentLoaded", () => {
         const imageLeft = focusImage.getBoundingClientRect().left || window.innerWidth / 2;
         focusInfo.style.setProperty("left", (left - parentRect.left) + "px", "important");
         focusInfo.style.setProperty("width", Math.max(imageLeft - left - 40, 200) + "px", "important");
-        /* Centre of the title on the middle of the screen. */
-        const titleHeight = focusTitle.hidden ? 0 : focusTitle.getBoundingClientRect().height;
-        const top = window.innerHeight / 2 - titleHeight / 2 - parentRect.top;
+        /* Title starts a quarter of the way down the screen,
+           with the text the usual distance below it. */
+        const top = window.innerHeight * 0.25 - parentRect.top;
         focusInfo.style.setProperty("top", top + "px", "important");
         const textTop = focusDescription.getBoundingClientRect().top;
         focusDescription.style.maxHeight = Math.max(window.innerHeight - textTop - 40, 120) + "px";

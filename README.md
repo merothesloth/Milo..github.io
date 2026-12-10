@@ -51,7 +51,7 @@ Each detail page shows its title, with the subheading typing itself out undernea
 
 ## Open photo
 
-When a detail image is clicked, the logo hides and its title (`title` in `DETAIL_INFO` in `script.js`) shows big in the middle of the left side, centred, with its `text` underneath (lined up with the left edge). Every photo has a placeholder title "Title" to replace.
+When a detail image is clicked, the logo hides and its title (`title` in `DETAIL_INFO` in `script.js`) shows big on the left, starting a quarter of the way down the screen, centred, with its `text` underneath (lined up with the left edge). Every photo has a placeholder title "Title" to replace.
 
 ## About me
 
