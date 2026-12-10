@@ -275,7 +275,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function alignDetailText() {
         if (!logoImage || !artworkOpen) return;
         const logoLeft = layoutLeft(logoImage) + logoImage.offsetWidth * (78 / 1920);
-        [detailTitle, detailText].forEach(element => {
+        [detailText].forEach(element => {
             element.style.removeProperty("left");
             const shift = logoLeft - layoutLeft(element);
             element.style.setProperty("position", "relative", "important");
@@ -284,12 +284,72 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     window.addEventListener("resize", alignDetailText);
 
+    /* --------------------------------------------------
+       FOCUS HEADING: large title that replaces the logo
+       while a detail image is open.
+    -------------------------------------------------- */
+    const focusHeading = document.createElement("div");
+    focusHeading.id = "focusHeading";
+    focusHeading.setAttribute("role", "button");
+    focusHeading.hidden = true;
+    document.body.appendChild(focusHeading);
+    const introHeader = document.querySelector("#intro");
+    const headingCanvas = document.createElement("canvas").getContext("2d");
+    const LOGO_M_TOP = 364 / 1080;   // top of the "M" inside the GIF
+    const LOGO_M_BOTTOM = 805 / 1080; // bottom of "Milo." inside the GIF
+    const LOGO_EDGE = 78 / 1920;     // left edge of the "M" inside the GIF
+
+    function placeFocusHeading() {
+        if (focusHeading.hidden || !logoImage) return;
+        const r = logoImage.getBoundingClientRect();
+        const capHeight = r.height * (LOGO_M_BOTTOM - LOGO_M_TOP);
+        const style = getComputedStyle(focusHeading);
+        headingCanvas.font = style.fontWeight + " 100px " + style.fontFamily;
+        const ascent = headingCanvas.measureText("M").actualBoundingBoxAscent || 72;
+        let size = 100 * capHeight / ascent;
+        const left = r.left + r.width * LOGO_EDGE;
+        focusHeading.style.left = left + "px";
+        focusHeading.style.fontSize = size + "px";
+        /* Shrink a long title so it still fits on screen. */
+        const room = window.innerWidth - left * 2;
+        const width = focusHeading.getBoundingClientRect().width;
+        if (width > room) {
+            size *= room / width;
+            focusHeading.style.fontSize = size + "px";
+        }
+        /* Sit on the same line as the logo's letters. */
+        const probe = document.createElement("span");
+        probe.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline";
+        focusHeading.appendChild(probe);
+        focusHeading.style.top = "0px";
+        const baselineOffset = probe.getBoundingClientRect().top - focusHeading.getBoundingClientRect().top;
+        probe.remove();
+        focusHeading.style.top = (r.top + r.height * LOGO_M_BOTTOM - baselineOffset) + "px";
+    }
+    function showFocusHeading(text) {
+        if (!text) { hideFocusHeading(); return; }
+        focusHeading.textContent = text;
+        focusHeading.hidden = false;
+        placeFocusHeading();
+        if (document.fonts) document.fonts.ready.then(placeFocusHeading);
+        if (introHeader) introHeader.classList.add("is-replaced");
+    }
+    function hideFocusHeading() {
+        focusHeading.hidden = true;
+        if (introHeader) introHeader.classList.remove("is-replaced");
+    }
+    focusHeading.addEventListener("click", () => closeFocus());
+    window.addEventListener("resize", placeFocusHeading);
+
     function openFocus(gridImage) {
         const key = gridImage.dataset.detailKey;
         const info = DETAIL_INFO[key] || {};
 
-        focusTitle.textContent = info.title || "";
-        focusTitle.hidden = !info.title;
+        /* The title takes the logo's place, at the logo's
+           size (no typing). The small title stays hidden. */
+        focusTitle.textContent = "";
+        focusTitle.hidden = true;
+        showFocusHeading(info.title || detailTitle.textContent);
 
         /* Show the grid copy straight away, then swap in
            the sharper large copy once it has loaded. */
@@ -316,6 +376,7 @@ document.addEventListener("DOMContentLoaded", () => {
         focusOpen = false;
         detailPage.classList.remove("focused");
         typeText("");
+        hideFocusHeading();
     }
 
     /* --------------------------------------------------
