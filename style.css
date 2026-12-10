@@ -2845,3 +2845,26 @@ body:has(#detailPage.active) #collab {
 .artPiece .hover-animation.is-playing {
     opacity: 1;
 }
+
+
+/* No visible scroll bar under the homepage gallery (it
+   still scrolls by dragging, trackpad or arrow keys). */
+#gallery {
+    scrollbar-width: none !important;
+    -ms-overflow-style: none;
+}
+
+#gallery::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+}
+
+/* Intro: blurs the portfolio seen through the period while
+   it fades in (script.js sets its size and blur). */
+#introWindow {
+    position: fixed;
+    z-index: 9999;
+    border-radius: 50%;
+    pointer-events: none;
+}
