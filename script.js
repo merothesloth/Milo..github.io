@@ -68,6 +68,40 @@ const DETAIL_INFO = {
 ====================================================== */
 const ANIMATION_SPEED = 0.7;
 
+/* ======================================================
+   EDIT HERE: COLLABORATORS (top-right dropdown)
+   One line per link, for example:
+   { name: "Friend Name", url: "https://their-site.com" },
+====================================================== */
+const COLLABORATORS = [
+];
+
+/* ======================================================
+   EDIT HERE: HOVER ANIMATIONS for the four homepage pieces
+   Put a short looping video (MP4, black background, about
+   800 x 800) in images/hover/ and write its path here, e.g.
+   1: "images/hover/art1.mp4". Leave "" for no animation.
+====================================================== */
+const HOVER_ANIMATIONS = {
+    1: "",
+    2: "",
+    3: "",
+    4: ""
+};
+
+/* ======================================================
+   OPENING INTRO TIMING (milliseconds)
+   INTRO_GIF_LENGTH  how long intro.gif plays (5280 now;
+                     change it if the GIF is replaced)
+   INTRO_HOLD        pause on the last frame before zooming
+   INTRO_ZOOM        how long the zoom into the period takes
+   INTRO_DOT         where the period is in the GIF, in %
+====================================================== */
+const INTRO_GIF_LENGTH = 5280;
+const INTRO_HOLD = 1000;
+const INTRO_ZOOM = 1400;
+const INTRO_DOT = { x: 92.27, y: 66.94 };
+
 const TYPING_SPEED = 24; /* milliseconds per letter */
 
 
@@ -592,6 +626,275 @@ document.addEventListener("DOMContentLoaded", () => {
         if (image && !image.complete) image.addEventListener("load", scheduleBlurPatches, { once: true });
     });
     document.body.addEventListener("transitionend", scheduleBlurPatches);
+
+    /* --------------------------------------------------
+       OPENING INTRO
+    -------------------------------------------------- */
+    const splash = document.querySelector("#introSplash");
+    if (splash) {
+        const splashImg = splash.querySelector("img");
+        let introDone = false;
+        let introTimer = null;
+        const endIntro = (fadeTime = 600) => {
+            if (introDone) return;
+            introDone = true;
+            clearTimeout(introTimer);
+            splash.style.transitionDuration = fadeTime + "ms";
+            splash.classList.add("is-done");
+            document.body.classList.remove("intro-playing");
+            setTimeout(() => splash.remove(), fadeTime + 100);
+            scheduleBlurPatches();
+        };
+        const zoomIntro = () => {
+            if (reduceMotion) { endIntro(); return; }
+            const vw = window.innerWidth;
+            const vh = window.innerHeight;
+            const gw = splashImg.naturalWidth || 1920;
+            const gh = splashImg.naturalHeight || 1080;
+            const fit = Math.min(vw / gw, vh / gh);
+            const dotX = (vw - gw * fit) / 2 + gw * fit * INTRO_DOT.x / 100;
+            const dotY = (vh - gh * fit) / 2 + gh * fit * INTRO_DOT.y / 100;
+            const dotSize = Math.max(gw * fit * 0.09, 4);
+            const scale = (Math.max(vw, vh) * 2.2) / dotSize;
+            splashImg.style.transformOrigin = dotX + "px " + dotY + "px";
+            splashImg.style.transition = "transform " + INTRO_ZOOM + "ms cubic-bezier(.7,0,.85,.2)";
+            requestAnimationFrame(() => { splashImg.style.transform = "scale(" + scale + ")"; });
+            introTimer = setTimeout(() => {
+                introDone = false;
+                endIntro(INTRO_ZOOM * 0.45);
+            }, INTRO_ZOOM * 0.55);
+        };
+        const startIntro = () => {
+            introTimer = setTimeout(zoomIntro, INTRO_GIF_LENGTH + INTRO_HOLD);
+        };
+        if (splashImg.complete && splashImg.naturalWidth) startIntro();
+        else {
+            splashImg.addEventListener("load", startIntro, { once: true });
+            splashImg.addEventListener("error", () => endIntro(300), { once: true });
+        }
+        /* Click or press a key to skip. */
+        splash.addEventListener("click", () => endIntro(400));
+        document.addEventListener("keydown", () => endIntro(400), { once: true });
+        /* Never get stuck on a slow connection. */
+        setTimeout(() => endIntro(), 15000);
+    }
+
+    /* --------------------------------------------------
+       COLLABORATORS DROPDOWN
+    -------------------------------------------------- */
+    const collab = document.querySelector("#collab");
+    const collabToggle = document.querySelector("#collabToggle");
+    const collabMenu = document.querySelector("#collabMenu");
+    if (collab && collabToggle && collabMenu) {
+        if (COLLABORATORS.length) {
+            COLLABORATORS.forEach(({ name, url }) => {
+                const item = document.createElement("li");
+                const link = document.createElement("a");
+                link.href = url;
+                link.target = "_blank";
+                link.rel = "noopener";
+                link.textContent = name;
+                item.appendChild(link);
+                collabMenu.appendChild(item);
+            });
+        } else {
+            collabMenu.innerHTML = '<li class="collab-empty">Links coming soon</li>';
+        }
+        const setCollab = open => {
+            collabToggle.setAttribute("aria-expanded", String(open));
+            collabMenu.hidden = !open;
+        };
+        collabToggle.addEventListener("click", event => {
+            event.stopPropagation();
+            setCollab(collabMenu.hidden);
+        });
+        document.addEventListener("click", event => {
+            if (!collab.contains(event.target)) setCollab(false);
+        });
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape") setCollab(false);
+        });
+    }
+
+    /* --------------------------------------------------
+       METALLIC SIGILISM VIEW
+       Clicking on either chrome animation (on the rendered
+       ribs, not the empty black around them) opens it.
+    -------------------------------------------------- */
+    const sigil = document.querySelector("#sigilView");
+    const sigilTitle = sigil && sigil.querySelector(".sigil-title");
+    const sigilBackdrop = document.querySelector("#sigilBackdrop");
+    const chromeVideos = Array.from(document.querySelectorAll("#bottomAnimation video"));
+    const galleryPageEl = document.querySelector("#galleryPage");
+    const hitCanvas = document.createElement("canvas");
+    const hitContext = hitCanvas.getContext("2d", { willReadFrequently: true });
+    hitCanvas.width = 160;
+
+    const onChrome = (x, y) => chromeVideos.some(video => {
+        const r = video.getBoundingClientRect();
+        if (x < r.left || x > r.right || y < r.top || y > r.bottom || !video.videoWidth) return false;
+        hitCanvas.height = Math.round(160 * r.height / r.width) || 1;
+        try {
+            hitContext.drawImage(video, 0, 0, hitCanvas.width, hitCanvas.height);
+            const px = Math.round((x - r.left) / r.width * hitCanvas.width);
+            const py = Math.round((y - r.top) / r.height * hitCanvas.height);
+            const data = hitContext.getImageData(Math.max(px - 3, 0), Math.max(py - 3, 0), 7, 7).data;
+            for (let i = 0; i < data.length; i += 4) {
+                if (data[i] + data[i + 1] + data[i + 2] > 150) return true;
+            }
+        } catch (error) {
+            return true;
+        }
+        return false;
+    });
+
+    const fitSigilTitle = () => {
+        if (!sigilTitle) return;
+        sigilTitle.style.fontSize = "100px";
+        const wanted = sigil.clientWidth * 0.94;
+        const size = 100 * wanted / sigilTitle.getBoundingClientRect().width;
+        sigilTitle.style.fontSize = Math.min(size, window.innerHeight * 0.3) + "px";
+    };
+
+    /* Opening: the right-hand animation freezes on its
+       current frame and glides into the middle, shown whole.
+       Closing: it glides back and carries on playing. */
+    const sigilFrame = document.querySelector("#sigilFrame");
+    const sigilStage = sigil && sigil.querySelector(".sigil-stage");
+    const rightVideo = document.querySelector("#bottomAnimation .animation-right");
+    const SIGIL_MOVE = reduceMotion ? 0 : 750;
+    let sigilOpen = false;
+    let sigilBusy = false;
+
+    const centreRect = () => {
+        const box = sigilStage.getBoundingClientRect();
+        const ratio = rightVideo.videoWidth / rightVideo.videoHeight || 1696 / 860;
+        let width = box.width;
+        let height = width / ratio;
+        if (height > box.height) { height = box.height; width = height * ratio; }
+        return { left: box.left + (box.width - width) / 2, top: box.top + (box.height - height) / 2, width, height };
+    };
+    const placeFrame = rect => {
+        sigilFrame.style.left = rect.left + "px";
+        sigilFrame.style.top = rect.top + "px";
+        sigilFrame.style.width = rect.width + "px";
+        sigilFrame.style.height = rect.height + "px";
+    };
+    /* Animate from one rect to the frame's current place. */
+    const glideFrom = (from, done) => {
+        const to = sigilFrame.getBoundingClientRect();
+        sigilFrame.style.transition = "none";
+        sigilFrame.style.transform =
+            "translate(" + (from.left - to.left) + "px," + (from.top - to.top) + "px) " +
+            "scale(" + (from.width / to.width) + "," + (from.height / to.height) + ")";
+        sigilFrame.getBoundingClientRect();
+        sigilFrame.style.transition = "transform " + SIGIL_MOVE + "ms cubic-bezier(.65,0,.25,1)";
+        sigilFrame.style.transform = "none";
+        setTimeout(done, SIGIL_MOVE + 30);
+    };
+
+    const openSigil = () => {
+        if (!sigil || !rightVideo || sigilOpen || sigilBusy || !rightVideo.videoWidth) return;
+        sigilOpen = true;
+        sigilBusy = true;
+        rightVideo.pause();
+        sigilFrame.width = rightVideo.videoWidth;
+        sigilFrame.height = rightVideo.videoHeight;
+        sigilFrame.getContext("2d").drawImage(rightVideo, 0, 0);
+        const start = rightVideo.getBoundingClientRect();
+
+        sigil.hidden = false;
+        sigilBackdrop.hidden = false;
+        sigilFrame.hidden = false;
+        fitSigilTitle();
+        if (document.fonts) document.fonts.ready.then(() => { if (sigilOpen) { fitSigilTitle(); if (!sigilBusy) placeFrame(centreRect()); } });
+        placeFrame(centreRect());
+        rightVideo.style.visibility = "hidden";
+        glideFrom(start, () => { sigilBusy = false; });
+        requestAnimationFrame(() => {
+            sigil.classList.add("is-open");
+            sigilBackdrop.classList.add("is-open");
+        });
+    };
+    const closeSigil = () => {
+        if (!sigilOpen || sigilBusy) return;
+        sigilOpen = false;
+        sigilBusy = true;
+        sigil.classList.remove("is-open");
+        sigilBackdrop.classList.remove("is-open");
+        const centre = sigilFrame.getBoundingClientRect();
+        placeFrame(rightVideo.getBoundingClientRect());
+        glideFrom(centre, () => {
+            rightVideo.style.visibility = "";
+            if (!reduceMotion) rightVideo.play().catch(() => {});
+            sigilFrame.hidden = true;
+            sigil.hidden = true;
+            sigilBackdrop.hidden = true;
+            sigilBusy = false;
+        });
+    };
+
+    if (sigil && galleryPageEl) {
+        galleryPageEl.addEventListener("click", event => {
+            if (artworkOpen || dragMoved) return;
+            if (event.target.closest(".artPiece, #intro, #collab, a, button")) return;
+            if (onChrome(event.clientX, event.clientY)) openSigil();
+        });
+        let hoverFrame = null;
+        galleryPageEl.addEventListener("mousemove", event => {
+            if (hoverFrame) return;
+            hoverFrame = requestAnimationFrame(() => {
+                hoverFrame = null;
+                const overPiece = event.target.closest && event.target.closest(".artPiece, #intro, #collab");
+                galleryPageEl.classList.toggle("over-sigil", !overPiece && onChrome(event.clientX, event.clientY));
+            });
+        });
+        sigil.addEventListener("click", event => {
+            if (event.target !== sigilTitle) closeSigil();
+        });
+        sigil.querySelector(".sigil-close").addEventListener("click", closeSigil);
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape" && sigilOpen) {
+                event.stopImmediatePropagation();
+                closeSigil();
+            }
+        }, true);
+        window.addEventListener("resize", () => {
+            if (!sigilOpen) return;
+            fitSigilTitle();
+            if (!sigilBusy) placeFrame(centreRect());
+        });
+    }
+
+    /* --------------------------------------------------
+       HOVER ANIMATIONS on the homepage artworks
+    -------------------------------------------------- */
+    artworks.forEach(piece => {
+        const match = Array.from(piece.classList).join(" ").match(/\bart(\d+)\b/);
+        const path = match && HOVER_ANIMATIONS[match[1]];
+        const image = piece.querySelector("img");
+        if (!path || !image || reduceMotion) return;
+        const video = document.createElement("video");
+        video.className = "hover-animation";
+        video.muted = true;
+        video.loop = true;
+        video.playsInline = true;
+        video.preload = "metadata";
+        video.src = path;
+        video.setAttribute("aria-hidden", "true");
+        image.insertAdjacentElement("afterend", video);
+        piece.addEventListener("mouseenter", () => {
+            video.style.top = image.offsetTop + "px";
+            video.style.left = image.offsetLeft + "px";
+            video.style.width = image.offsetWidth + "px";
+            video.style.height = image.offsetHeight + "px";
+            video.play().then(() => video.classList.add("is-playing")).catch(() => {});
+        });
+        piece.addEventListener("mouseleave", () => {
+            video.classList.remove("is-playing");
+            setTimeout(() => { if (!video.classList.contains("is-playing")) { video.pause(); video.currentTime = 0; } }, 300);
+        });
+    });
 
     /* Play the chrome animations at ANIMATION_SPEED. */
     document.querySelectorAll("#bottomAnimation video").forEach(video => {

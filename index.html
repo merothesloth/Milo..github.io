@@ -32,7 +32,7 @@ href="style.css">
   
 </head>
 
-<body class="is-loading">
+<body class="is-loading intro-playing">
 
 
 
@@ -40,6 +40,12 @@ href="style.css">
 <!-- ======================================================
 INTRO
 ====================================================== -->
+
+<!-- Opening intro: the logo plays full screen, then zooms
+     into the period and opens the site (script.js) -->
+<div id="introSplash" aria-hidden="true">
+<img src="images/intro.gif" alt="">
+</div>
 
 <header id="intro">
 
@@ -50,6 +56,15 @@ alt="Portfolio Logo"
 role="button">
 
 </header>
+
+<!-- Collaborators dropdown, top right. Links are set in
+     COLLABORATORS in script.js -->
+<nav id="collab">
+<button id="collabToggle" type="button" aria-expanded="false" aria-controls="collabMenu">
+Collaborators <span class="collab-arrow" aria-hidden="true">&#8595;</span>
+</button>
+<ul id="collabMenu" hidden></ul>
+</nav>
 
 
 
@@ -114,9 +129,9 @@ alt="Sculpture">
 <img
 src="images/thumb/art4.jpg"
 fetchpriority="high"
-alt="Artwork Four">
+alt="Sketches">
 
-<h2>Artwork Four</h2>
+<h2>Sketches</h2>
 
 <p> My thought process, drawings, sketches, ideas, all done on paper with pencil, pen, paint, and markers.</p>
 
@@ -195,6 +210,19 @@ alt="Artwork Detail">
 </section>
 
 <script src="script.js"></script>
+
+<!-- Full-screen view of the chrome animation, opened by
+     clicking either animation on the homepage -->
+<div id="sigilBackdrop" hidden></div>
+<!-- Frozen frame of the right-hand animation that glides
+     between its corner and the middle of the screen -->
+<canvas id="sigilFrame" aria-hidden="true" hidden></canvas>
+<div id="sigilView" role="dialog" aria-modal="true" aria-label="Metallic Sigilism" hidden>
+<button class="sigil-close" type="button" aria-label="Close">&times;</button>
+<h1 class="sigil-title">Metallic Sigilism</h1>
+<p class="sigil-sub">made in Blender</p>
+<div class="sigil-stage"></div>
+</div>
 
 </body>
 </html>

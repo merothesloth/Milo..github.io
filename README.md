@@ -24,4 +24,20 @@ The looping animation at the bottom of the front page is `images/bottom-animatio
 - It fills the full width and is cropped top and bottom to fit, so keep the shape centred.
 - It runs behind the artworks (blurred where it passes behind them) and off the right and bottom edges. Size and position: `--bottom-animation-width`, `--bottom-animation-left` and `--bottom-animation-top` in `style.css`. Speed: `ANIMATION_SPEED` in `script.js`.
 - The curled end of the first render (mirrored and cropped) (`images/bottom-animation-left.mp4`) sits in the bottom left. Size and position: `--left-animation-width`, `--left-animation-left` and `--left-animation-bottom` in `style.css`.
-- Site background: `images/site-background.jpg`, darkened to 5% brightness (same as 5% opacity on black). To change it, replace that file with a new image darkened the same way.
+- Site background: `images/site-background.jpg`, faded into black: about 25% opacity in the darker parts, with the brightest parts capped at 10%.
+
+## Opening intro
+
+The site opens on black with `images/intro.gif` full screen. When it finishes it holds for a second, zooms into the period and fades into the homepage. Click or press any key to skip. Timing is at the top of `script.js` (`INTRO_GIF_LENGTH`, `INTRO_HOLD`, `INTRO_ZOOM`). If the GIF is replaced, update `INTRO_GIF_LENGTH` and `INTRO_DOT` (where the period is, in % of the GIF).
+
+## Collaborators
+
+The dropdown in the top right lists `COLLABORATORS` in `script.js`. Add one line per link: `{ name: "Friend Name", url: "https://their-site.com" },`
+
+## Metallic Sigilism view
+
+Clicking on either chrome animation on the homepage freezes the right-hand one on its current frame and glides it into the middle of the screen, shown whole. Closing glides it back and it carries on playing from the same moment. Glide speed: `SIGIL_MOVE` in `script.js`.
+
+## Hover animations
+
+Put a short looping MP4 (black background, about 800 x 800) in `images/hover/` and set its path in `HOVER_ANIMATIONS` in `script.js`, e.g. `1: "images/hover/art1.mp4"`. It plays over that artwork while hovering.
