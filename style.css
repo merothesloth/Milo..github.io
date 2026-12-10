@@ -2878,24 +2878,10 @@ body:has(#detailPage.active) #collab {
 
 /* ======================================================
    DETAIL PAGE TITLE AND SUBHEADING
-   The title shuffles through fonts, like the logo, then
-   settles. The subheading types itself out underneath.
+   The subheading types itself out under the title.
    Both line up with the left edge of the Milo logo.
    Titles are set in DETAIL_TITLES in script.js.
 ====================================================== */
-#detailPage #detailTitle.is-morphing {
-    white-space: nowrap;
-}
-
-#detailTitle .morph-letter {
-    display: inline-block;
-    transition: none;
-}
-
-#detailTitle .morph-letter.is-space {
-    width: .3em;
-}
-
 #detailPage #detailText.typing::after {
     content: "_";
     animation: detail-caret .8s steps(1) infinite;

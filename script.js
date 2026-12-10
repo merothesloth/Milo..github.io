@@ -124,21 +124,6 @@ const DETAIL_TITLES = {
     4: "Sketches"
 };
 
-/* How the title animates when a detail page opens:
-   TITLE_SHUFFLE  how long the letters swap fonts (ms)
-   TITLE_FONTS    the fonts it swaps through before settling
-                  in the header font */
-const TITLE_SHUFFLE = 1300;
-const TITLE_FONTS = [
-    '"UnifrakturCook", serif',
-    '"Silkscreen", monospace',
-    '"Monoton", fantasy',
-    '"Rubik Mono One", sans-serif',
-    '"Fraunces", serif',
-    '"argent-pixel-cf", monospace',
-    'Georgia, serif',
-    '"Courier New", monospace'
-];
 
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -260,56 +245,6 @@ document.addEventListener("DOMContentLoaded", () => {
         typingTimer = setTimeout(typeNextCharacter, 250);
     }
 
-    /* --------------------------------------------------
-       DETAIL PAGE TITLE: shuffles through fonts, then
-       settles letter by letter into the header font.
-    -------------------------------------------------- */
-    let morphTimer = null;
-    function morphTitle(text) {
-        clearInterval(morphTimer);
-        detailTitle.textContent = "";
-        detailTitle.style.minHeight = "";
-        detailTitle.classList.remove("is-morphing");
-        if (!text) return;
-        if (reduceMotion) { detailTitle.textContent = text; return; }
-
-        /* Keep the space the finished title needs, so nothing
-           below it jumps while the fonts change size. */
-        detailTitle.textContent = text;
-        detailTitle.style.minHeight = detailTitle.getBoundingClientRect().height + "px";
-        detailTitle.textContent = "";
-        detailTitle.classList.add("is-morphing");
-
-        const letters = Array.from(text).map(character => {
-            const span = document.createElement("span");
-            span.className = "morph-letter" + (character === " " ? " is-space" : "");
-            span.textContent = character;
-            detailTitle.appendChild(span);
-            return span;
-        });
-        const start = performance.now();
-        const count = letters.length;
-        morphTimer = setInterval(() => {
-            const elapsed = performance.now() - start;
-            letters.forEach((span, index) => {
-                const settleAt = TITLE_SHUFFLE * (0.55 + 0.45 * index / Math.max(count - 1, 1));
-                if (elapsed >= settleAt) {
-                    span.style.fontFamily = "";
-                    span.style.transform = "";
-                } else {
-                    span.style.fontFamily = TITLE_FONTS[Math.floor(Math.random() * TITLE_FONTS.length)];
-                    span.style.transform = "translateY(" + (Math.random() * 6 - 3).toFixed(1) + "px)";
-                }
-            });
-            if (elapsed >= TITLE_SHUFFLE) {
-                clearInterval(morphTimer);
-                detailTitle.textContent = text;
-                detailTitle.classList.remove("is-morphing");
-                detailTitle.style.minHeight = "";
-            }
-        }, 70);
-    }
-
     /* DETAIL PAGE SUBHEADING: types itself out. */
     let subheadingTimer = null;
     function typeSubheading(text) {
@@ -326,7 +261,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (index < text.length) subheadingTimer = setTimeout(next, TYPING_SPEED);
             else detailText.classList.remove("typing");
         };
-        subheadingTimer = setTimeout(next, TITLE_SHUFFLE * 0.6);
+        subheadingTimer = setTimeout(next, 250);
     }
 
     /* Line the title and subheading up with the left edge
@@ -511,7 +446,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         const customTitle = artworkNumber && DETAIL_TITLES[artworkNumber];
-        morphTitle(customTitle || title.textContent);
+        detailTitle.textContent = customTitle || title.textContent;
         typeSubheading(description ? description.textContent.trim() : "");
         rightColumn.innerHTML = "";
         rightColumn.scrollTop = 0;
