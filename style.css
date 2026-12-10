@@ -2639,11 +2639,10 @@ body.intro-playing {
 }
 
 #collabToggle {
-    background: rgba(0, 0, 0, .6);
+    background: none;
     color: #fff;
-    border: 1px solid rgba(255, 255, 255, .35);
-    border-radius: 999px;
-    padding: 8px 16px;
+    border: 0;
+    padding: 8px 0;
     font: inherit;
     font-size: 14px;
     letter-spacing: .04em;
@@ -2653,8 +2652,17 @@ body.intro-playing {
 
 #collabToggle:hover,
 #collabToggle[aria-expanded="true"] {
-    border-color: #fff;
-    background: rgba(0, 0, 0, .85);
+    opacity: .7;
+}
+
+/* Only on the homepage: hidden while a detail page is open. */
+#collab {
+    transition: opacity .3s ease, visibility .3s;
+}
+
+body:has(#detailPage.active) #collab {
+    opacity: 0;
+    visibility: hidden;
 }
 
 .collab-arrow {
