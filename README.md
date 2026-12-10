@@ -51,4 +51,4 @@ Each detail page shows its title, with the subheading typing itself out undernea
 
 ## Focus heading
 
-When a detail image is clicked, the logo is replaced by a large title at the same size and position. The text is that image's `title` in `DETAIL_INFO` in `script.js`; if it has none, the page title is used. Click the title to go back.
+When a detail image is clicked, the logo is replaced by the page title at the same size and position. Under it: the image's header (its `title` in `DETAIL_INFO` in `script.js`), then its `text`, both lined up on the left. Click the big title to go back.

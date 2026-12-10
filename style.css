@@ -2934,3 +2934,27 @@ body:has(#detailPage.active) #collab {
     opacity: 0 !important;
     pointer-events: none;
 }
+
+
+/* ======================================================
+   OPEN PHOTO LAYOUT (detail page)
+   Big page title in the logo's place, then the photo's
+   header (its title in DETAIL_INFO), then its text, all
+   lined up on the left.
+====================================================== */
+#detailPage #focusInfo {
+    bottom: auto !important;
+}
+
+#detailPage #focusTitle {
+    position: static !important;
+    margin: 0 0 clamp(14px, 2vh, 26px) !important;
+    font-size: clamp(36px, 4.4vw, 72px) !important;
+    line-height: 1.05 !important;
+}
+
+#detailPage #detailWorkDescription {
+    max-width: 30ch !important;
+    font-size: clamp(21px, 1.5vw, 25.5px) !important;
+    line-height: 1.55 !important;
+}
