@@ -2387,7 +2387,7 @@ body.is-loading #gallery {
 
     --left-animation-width: 28vw;
     --left-animation-left: 0vw;
-    --left-animation-bottom: -20vh;
+    --left-animation-bottom: calc(-20vh - 25px);
 
     position: absolute;
     inset: 0;
@@ -2427,7 +2427,7 @@ body.is-loading #gallery {
         --bottom-animation-top: 62vh;
         --left-animation-width: 55vw;
         --left-animation-left: 0vw;
-        --left-animation-bottom: -3vh;
+        --left-animation-bottom: calc(-3vh - 25px);
     }
 }
 
@@ -2571,15 +2571,14 @@ body.is-loading #gallery {
 /* ======================================================
    SITE BACKGROUND IMAGE
    images/site-background.jpg, shown behind both pages.
-   The 5% opacity is baked into the image (it is the
-   original darkened to 5% brightness over black). To
-   change it, re-export the image, or raise opacity by
-   swapping in a brighter copy.
+   The fade is baked into the image: darker and middle
+   parts at about 25% opacity, easing off so the brightest
+   parts top out at 10%.
 ====================================================== */
 #galleryPage,
 #detailPage,
 #detailPage:has(.artboard img.enlarged) {
-    background: #000 url("images/site-background.jpg?v=3") center / cover no-repeat !important;
+    background: #000 url("images/site-background.jpg?v=4") center / cover no-repeat !important;
 }
 
 /* Let the background show through the black parts of the
@@ -2589,4 +2588,236 @@ body.is-loading #gallery {
 #bottomAnimation,
 #detailPage #detailLayout {
     mix-blend-mode: lighten;
+}
+
+
+/* ======================================================
+   OPENING INTRO
+   Black screen, logo GIF full screen. When it finishes it
+   zooms into the period and fades into the site.
+   Timing is set at the top of script.js (INTRO_...).
+====================================================== */
+#introSplash {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: #000;
+    overflow: hidden;
+    cursor: pointer;
+    transition: opacity .6s ease;
+}
+
+#introSplash img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    will-change: transform;
+}
+
+#introSplash.is-done {
+    opacity: 0;
+    pointer-events: none;
+}
+
+body.intro-playing {
+    overflow: hidden;
+}
+
+
+/* ======================================================
+   COLLABORATORS DROPDOWN (top right)
+====================================================== */
+#collab {
+    position: fixed;
+    top: clamp(16px, 2.5vw, 36px);
+    right: clamp(16px, 2.5vw, 40px);
+    z-index: 6000;
+    font-family: "argent-pixel-cf", Arial, sans-serif;
+    text-align: right;
+}
+
+#collabToggle {
+    background: rgba(0, 0, 0, .6);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, .35);
+    border-radius: 999px;
+    padding: 8px 16px;
+    font: inherit;
+    font-size: 14px;
+    letter-spacing: .04em;
+    cursor: pointer;
+    transition: border-color .2s ease, background .2s ease;
+}
+
+#collabToggle:hover,
+#collabToggle[aria-expanded="true"] {
+    border-color: #fff;
+    background: rgba(0, 0, 0, .85);
+}
+
+.collab-arrow {
+    display: inline-block;
+    margin-left: 6px;
+    transition: transform .25s ease;
+}
+
+#collabToggle[aria-expanded="true"] .collab-arrow {
+    transform: rotate(180deg);
+}
+
+#collabMenu {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 8px 0;
+    min-width: 200px;
+    background: rgba(0, 0, 0, .9);
+    border: 1px solid rgba(255, 255, 255, .25);
+    border-radius: 12px;
+    text-align: left;
+    animation: collab-drop .2s ease;
+}
+
+#collabMenu a,
+#collabMenu .collab-empty {
+    display: block;
+    padding: 8px 18px;
+    color: #fff;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+#collabMenu .collab-empty {
+    color: #888;
+}
+
+#collabMenu a:hover {
+    background: rgba(255, 255, 255, .1);
+}
+
+@keyframes collab-drop {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: none; }
+}
+
+
+/* ======================================================
+   METALLIC SIGILISM VIEW
+   Clicking either chrome animation on the homepage opens
+   the right-hand one full screen.
+====================================================== */
+#galleryPage.over-sigil {
+    cursor: pointer;
+}
+
+#sigilView {
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: clamp(20px, 3vw, 48px);
+    color: #fff;
+    opacity: 0;
+    transition: opacity .35s ease;
+}
+
+/* The view blends onto the see-through dark layer below
+   it, so the black around the animation disappears. */
+#sigilView {
+    mix-blend-mode: lighten;
+}
+
+#sigilBackdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 8999;
+    background: rgba(0, 0, 0, .72);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    opacity: 0;
+    transition: opacity .35s ease;
+}
+
+#sigilView[hidden],
+#sigilBackdrop[hidden] {
+    display: none;
+}
+
+#sigilView.is-open,
+#sigilBackdrop.is-open {
+    opacity: 1;
+}
+
+@media (max-width: 768px) {
+    #sigilView {
+        padding-top: 60px;
+    }
+}
+
+#sigilView .sigil-title {
+    position: relative;
+    margin: 0;
+    width: max-content;
+    font-family: "pf-expo", Arial, sans-serif;
+    font-weight: 700;
+    line-height: .95;
+    text-align: center;
+    white-space: nowrap;
+    font-size: 10vw; /* script.js stretches it to the full width */
+}
+
+#sigilView .sigil-sub {
+    margin: 10px 0 0;
+    font-family: "argent-pixel-cf", Arial, sans-serif;
+    font-size: clamp(12px, 1.1vw, 16px);
+    letter-spacing: .06em;
+    color: #bbb;
+}
+
+#sigilView .sigil-video {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    margin-top: clamp(12px, 2vw, 28px);
+    object-fit: contain;
+}
+
+#sigilView .sigil-close {
+    position: absolute;
+    z-index: 2;
+    top: 12px;
+    right: 18px;
+    background: none;
+    border: 0;
+    color: #fff;
+    font-size: 40px;
+    line-height: 1;
+    cursor: pointer;
+    opacity: .7;
+}
+
+#sigilView .sigil-close:hover {
+    opacity: 1;
+}
+
+
+/* ======================================================
+   HOVER ANIMATIONS on the four homepage artworks
+   Set the video files in HOVER_ANIMATIONS in script.js.
+====================================================== */
+.artPiece .hover-animation {
+    position: absolute;
+    object-fit: contain;
+    background: transparent;
+    mix-blend-mode: lighten;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .3s ease;
+}
+
+.artPiece .hover-animation.is-playing {
+    opacity: 1;
 }
