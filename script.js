@@ -74,6 +74,8 @@ const ANIMATION_SPEED = 0.7;
    { name: "Friend Name", url: "https://their-site.com" },
 ====================================================== */
 const COLLABORATORS = [
+    { name: "Alex", url: "https://syrvetra.github.io/GraphicDesignPortfolio/#work" },
+    { name: "Derin", url: "http://derinna.com" },
 ];
 
 /* ======================================================
