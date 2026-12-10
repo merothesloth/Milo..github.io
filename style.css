@@ -2644,7 +2644,7 @@ body.intro-playing {
     border: 0;
     padding: 8px 0;
     font: inherit;
-    font-size: 14px;
+    font-size: 18px;
     letter-spacing: .04em;
     cursor: pointer;
     transition: border-color .2s ease, background .2s ease;
@@ -2677,23 +2677,21 @@ body:has(#detailPage.active) #collab {
 
 #collabMenu {
     list-style: none;
-    margin: 8px 0 0;
-    padding: 8px 0;
-    min-width: 200px;
-    background: rgba(0, 0, 0, .9);
-    border: 1px solid rgba(255, 255, 255, .25);
-    border-radius: 12px;
-    text-align: left;
+    margin: 4px 0 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    text-align: right;
     animation: collab-drop .2s ease;
 }
 
 #collabMenu a,
 #collabMenu .collab-empty {
     display: block;
-    padding: 8px 18px;
+    padding: 5px 0;
     color: #fff;
     text-decoration: none;
-    font-size: 14px;
+    font-size: 16px;
 }
 
 #collabMenu .collab-empty {
@@ -2701,7 +2699,7 @@ body:has(#detailPage.active) #collab {
 }
 
 #collabMenu a:hover {
-    background: rgba(255, 255, 255, .1);
+    opacity: .7;
 }
 
 @keyframes collab-drop {
@@ -2844,4 +2842,27 @@ body:has(#detailPage.active) #collab {
 
 .artPiece .hover-animation.is-playing {
     opacity: 1;
+}
+
+
+/* No visible scroll bar under the homepage gallery (it
+   still scrolls by dragging, trackpad or arrow keys). */
+#gallery {
+    scrollbar-width: none !important;
+    -ms-overflow-style: none;
+}
+
+#gallery::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+}
+
+/* Intro: blurs the portfolio seen through the period while
+   it fades in (script.js sets its size and blur). */
+#introWindow {
+    position: fixed;
+    z-index: 9999;
+    border-radius: 50%;
+    pointer-events: none;
 }

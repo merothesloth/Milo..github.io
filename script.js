@@ -95,14 +95,18 @@ const HOVER_ANIMATIONS = {
    OPENING INTRO TIMING (milliseconds)
    INTRO_GIF_LENGTH  how long intro.gif plays (5280 now;
                      change it if the GIF is replaced)
-   INTRO_HOLD        pause on the last frame (portfolio
-                     showing inside the period) before zooming
+   INTRO_HOLD        time on the last frame before zooming
+   INTRO_FADE        how long the period takes to fade into the
+                     portfolio (part of INTRO_HOLD)
+   INTRO_BLUR        how blurred the portfolio starts, in px
    INTRO_ZOOM        how long the zoom into the period takes
    INTRO_DOT         where the period is in the GIF, in %
                      (x, y = centre; r = radius, % of width)
 ====================================================== */
 const INTRO_GIF_LENGTH = 5280;
 const INTRO_HOLD = 1000;
+const INTRO_FADE = 800;
+const INTRO_BLUR = 14;
 const INTRO_ZOOM = 1400;
 const INTRO_DOT = { x: 92.27, y: 66.94, r: 4.7 };
 
@@ -644,6 +648,8 @@ document.addEventListener("DOMContentLoaded", () => {
             introDone = true;
             clearTimeout(introTimer);
             splash.style.transitionDuration = fadeTime + "ms";
+            const leftover = document.querySelector("#introWindow");
+            if (leftover) leftover.remove();
             splash.classList.add("is-done");
             document.body.classList.remove("intro-playing");
             setTimeout(() => splash.remove(), fadeTime + 100);
@@ -664,16 +670,42 @@ document.addEventListener("DOMContentLoaded", () => {
         };
         /* Cut a round window where the period is, so the
            portfolio shows inside it. */
-        const setWindow = (dot, radius) => {
-            const mask = "radial-gradient(circle at " + dot.x + "px " + dot.y + "px, transparent " +
+        const setWindow = (dot, radius, cover = 0) => {
+            const mask = "radial-gradient(circle at " + dot.x + "px " + dot.y + "px, rgba(0,0,0," + cover + ") " +
                 radius + "px, #000 " + (radius + 1) + "px)";
             splash.style.webkitMaskImage = mask;
             splash.style.maskImage = mask;
         };
+        /* The period fades away to show the portfolio inside
+           it, going from blurred to sharp. */
+        const introWindow = document.querySelector("#introWindow");
+        const setBlur = (dot, radius, blur) => {
+            if (!introWindow) return;
+            introWindow.style.left = (dot.x - radius) + "px";
+            introWindow.style.top = (dot.y - radius) + "px";
+            introWindow.style.width = introWindow.style.height = (radius * 2) + "px";
+            const filter = blur > 0.05 ? "blur(" + blur + "px)" : "none";
+            introWindow.style.webkitBackdropFilter = filter;
+            introWindow.style.backdropFilter = filter;
+        };
         const openWindow = () => {
             if (introDone) return;
-            setWindow(dotOnScreen(), dotOnScreen().r);
-            introTimer = setTimeout(zoomIntro, INTRO_HOLD);
+            const dot = dotOnScreen();
+            const duration = reduceMotion ? 0 : INTRO_FADE;
+            const startTime = performance.now();
+            const step = now => {
+                if (introDone) return;
+                const t = duration ? Math.min((now - startTime) / duration, 1) : 1;
+                const eased = 1 - Math.pow(1 - t, 2);
+                setWindow(dot, dot.r, 1 - eased);
+                setBlur(dot, dot.r, INTRO_BLUR * (1 - eased));
+                if (t < 1) requestAnimationFrame(step);
+                else {
+                    if (introWindow) introWindow.remove();
+                    introTimer = setTimeout(zoomIntro, Math.max(INTRO_HOLD - duration, 0));
+                }
+            };
+            requestAnimationFrame(step);
         };
         /* Zoom into the period: the window grows with it until
            the portfolio fills the screen. No fade. */
@@ -736,6 +768,28 @@ document.addEventListener("DOMContentLoaded", () => {
         } else {
             collabMenu.innerHTML = '<li class="collab-empty">Links coming soon</li>';
         }
+        /* Line Collaborators up with the Milo logo: its text
+           sits on the logo's baseline, and it is as far from
+           the right edge as the logo is from the left. */
+        const logo = document.querySelector("#introGif");
+        const LOGO_LEFT = 78 / 1920;      // logo's left edge inside the GIF
+        const LOGO_BASELINE = 815 / 1080; // bottom of "Milo." inside the GIF
+        const alignCollab = () => {
+            if (!logo || !logo.offsetWidth) return;
+            const r = logo.getBoundingClientRect();
+            collab.style.right = (r.left + r.width * LOGO_LEFT) + "px";
+            const baseline = r.top + r.height * LOGO_BASELINE;
+            const probe = document.createElement("span");
+            probe.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline";
+            collabToggle.appendChild(probe);
+            const offset = probe.getBoundingClientRect().top - collabToggle.getBoundingClientRect().top;
+            probe.remove();
+            collab.style.top = (baseline - offset) + "px";
+        };
+        alignCollab();
+        window.addEventListener("resize", alignCollab);
+        if (logo) logo.addEventListener("load", alignCollab);
+        if (document.fonts) document.fonts.ready.then(alignCollab);
         const setCollab = open => {
             collabToggle.setAttribute("aria-expanded", String(open));
             collabMenu.hidden = !open;
