@@ -2926,11 +2926,18 @@ body:has(#detailPage.active) #collab {
     font-size: clamp(56px, 8vw, 150px) !important;
     line-height: 1 !important;
     overflow-wrap: anywhere;
+    text-align: center !important;
+}
+
+/* No logo while a photo is open. */
+body:has(#detailPage.focused) #intro {
+    opacity: 0 !important;
+    pointer-events: none;
 }
 
 #detailPage #detailWorkDescription {
     max-width: 30ch !important;
-    font-size: clamp(21px, 1.5vw, 25.5px) !important;
+    font-size: clamp(23px, 1.65vw, 28px) !important;
     line-height: 1.55 !important;
 }
 
