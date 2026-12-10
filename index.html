@@ -61,10 +61,18 @@ role="button">
 <!-- Collaborators dropdown, top right. Links are set in
      COLLABORATORS in script.js -->
 <nav id="collab">
-<button id="collabToggle" type="button" aria-expanded="false" aria-controls="collabMenu">
+<div class="nav-item">
+<button id="aboutToggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="aboutPanel">
+About me <span class="collab-arrow" aria-hidden="true">&#8595;</span>
+</button>
+<div id="aboutPanel" hidden></div>
+</div>
+<div class="nav-item">
+<button id="collabToggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="collabMenu">
 Collaborators <span class="collab-arrow" aria-hidden="true">&#8595;</span>
 </button>
 <ul id="collabMenu" hidden></ul>
+</div>
 </nav>
 
 

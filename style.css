@@ -2572,13 +2572,13 @@ body.is-loading #gallery {
    SITE BACKGROUND IMAGE
    images/site-background.jpg, shown behind both pages.
    The fade is baked into the image: darker and middle
-   parts at about 20% opacity, easing off so the brightest
+   parts at about 15% opacity, easing off so the brightest
    parts top out at 10%.
 ====================================================== */
 #galleryPage,
 #detailPage,
 #detailPage:has(.artboard img.enlarged) {
-    background: #000 url("images/site-background.jpg?v=5") center / cover no-repeat !important;
+    background: #000 url("images/site-background.jpg?v=6") center / cover no-repeat !important;
 }
 
 /* Let the background show through the black parts of the
@@ -2907,40 +2907,14 @@ body:has(#detailPage.active) #collab {
 }
 
 
-/* ======================================================
-   FOCUS HEADING
-   When a detail image is clicked, its title appears where
-   the logo is, at the logo's size, as if replacing it.
-   The text is the image's title in DETAIL_INFO (script.js),
-   or the page title if it has none.
-====================================================== */
-#focusHeading {
-    position: fixed;
-    z-index: 5001;
-    margin: 0;
-    color: #fff;
-    font-family: "pf-expo", Arial, sans-serif;
-    font-weight: 700;
-    line-height: 1;
-    white-space: nowrap;
-    cursor: pointer;
-}
 
-#focusHeading[hidden] {
-    display: none;
-}
-
-#intro.is-replaced {
-    opacity: 0 !important;
-    pointer-events: none;
-}
 
 
 /* ======================================================
    OPEN PHOTO LAYOUT (detail page)
-   Big page title in the logo's place, then the photo's
-   header (its title in DETAIL_INFO), then its text, all
-   lined up on the left.
+   The photo's title, big, in the middle of the left side,
+   lined up with the logo, with its text underneath. The
+   title is set per photo in DETAIL_INFO (script.js).
 ====================================================== */
 #detailPage #focusInfo {
     bottom: auto !important;
@@ -2949,12 +2923,100 @@ body:has(#detailPage.active) #collab {
 #detailPage #focusTitle {
     position: static !important;
     margin: 0 0 clamp(14px, 2vh, 26px) !important;
-    font-size: clamp(36px, 4.4vw, 72px) !important;
-    line-height: 1.05 !important;
+    font-size: clamp(56px, 8vw, 150px) !important;
+    line-height: 1 !important;
+    overflow-wrap: anywhere;
+    text-align: center !important;
+}
+
+/* No logo while a photo is open. */
+body:has(#detailPage.focused) #intro {
+    opacity: 0 !important;
+    pointer-events: none;
 }
 
 #detailPage #detailWorkDescription {
     max-width: 30ch !important;
-    font-size: clamp(21px, 1.5vw, 25.5px) !important;
+    font-size: clamp(23px, 1.65vw, 28px) !important;
     line-height: 1.55 !important;
+}
+
+@media (max-width: 700px) {
+    #detailPage #focusTitle {
+        font-size: clamp(44px, 14vw, 72px) !important;
+    }
+}
+
+
+/* ======================================================
+   TOP-RIGHT MENU: About me and Collaborators
+====================================================== */
+#collab {
+    display: flex;
+    align-items: flex-start;
+    gap: clamp(20px, 2.5vw, 40px);
+}
+
+#collab .nav-item {
+    position: relative;
+}
+
+#aboutToggle {
+    background: none;
+    color: #fff;
+    border: 0;
+    padding: 8px 0;
+    font: inherit;
+    font-size: 18px;
+    letter-spacing: .04em;
+    cursor: pointer;
+}
+
+#aboutToggle:hover,
+#aboutToggle[aria-expanded="true"] {
+    opacity: .7;
+}
+
+#aboutToggle[aria-expanded="true"] .collab-arrow {
+    transform: rotate(180deg);
+}
+
+#collabMenu,
+#aboutPanel {
+    position: absolute;
+    right: 0;
+    top: 100%;
+}
+
+#collabMenu {
+    white-space: nowrap;
+}
+
+#aboutPanel {
+    width: min(340px, 80vw);
+    margin: 4px 0 0;
+    text-align: right;
+    animation: collab-drop .2s ease;
+}
+
+#aboutPanel p {
+    margin: 0 0 10px;
+    color: #fff;
+    font-size: 16px;
+    line-height: 1.55;
+}
+
+@media (max-width: 700px) {
+    #collab {
+        gap: 14px;
+    }
+
+    #collab .nav-toggle {
+        font-size: 13px !important;
+        letter-spacing: .02em;
+    }
+
+    #collab .collab-arrow {
+        margin-left: 3px;
+    }
 }
