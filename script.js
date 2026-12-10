@@ -112,6 +112,34 @@ const INTRO_DOT = { x: 92.27, y: 66.94, r: 4.7 };
 
 const TYPING_SPEED = 24; /* milliseconds per letter */
 
+/* ======================================================
+   EDIT HERE: DETAIL PAGE TITLES
+   The big title on each detail page. The subheading under
+   it is the description written in index.html.
+====================================================== */
+const DETAIL_TITLES = {
+    1: "Clothing Design",
+    2: "Graphic Design",
+    3: "Sculpture",
+    4: "Sketches"
+};
+
+/* How the title animates when a detail page opens:
+   TITLE_SHUFFLE  how long the letters swap fonts (ms)
+   TITLE_FONTS    the fonts it swaps through before settling
+                  in the header font */
+const TITLE_SHUFFLE = 1300;
+const TITLE_FONTS = [
+    '"UnifrakturCook", serif',
+    '"Silkscreen", monospace',
+    '"Monoton", fantasy',
+    '"Rubik Mono One", sans-serif',
+    '"Fraunces", serif',
+    '"argent-pixel-cf", monospace',
+    'Georgia, serif',
+    '"Courier New", monospace'
+];
+
 
 document.addEventListener("DOMContentLoaded", () => {
     const gallery = document.querySelector("#gallery");
@@ -231,6 +259,95 @@ document.addEventListener("DOMContentLoaded", () => {
 
         typingTimer = setTimeout(typeNextCharacter, 250);
     }
+
+    /* --------------------------------------------------
+       DETAIL PAGE TITLE: shuffles through fonts, then
+       settles letter by letter into the header font.
+    -------------------------------------------------- */
+    let morphTimer = null;
+    function morphTitle(text) {
+        clearInterval(morphTimer);
+        detailTitle.textContent = "";
+        detailTitle.style.minHeight = "";
+        detailTitle.classList.remove("is-morphing");
+        if (!text) return;
+        if (reduceMotion) { detailTitle.textContent = text; return; }
+
+        /* Keep the space the finished title needs, so nothing
+           below it jumps while the fonts change size. */
+        detailTitle.textContent = text;
+        detailTitle.style.minHeight = detailTitle.getBoundingClientRect().height + "px";
+        detailTitle.textContent = "";
+        detailTitle.classList.add("is-morphing");
+
+        const letters = Array.from(text).map(character => {
+            const span = document.createElement("span");
+            span.className = "morph-letter" + (character === " " ? " is-space" : "");
+            span.textContent = character;
+            detailTitle.appendChild(span);
+            return span;
+        });
+        const start = performance.now();
+        const count = letters.length;
+        morphTimer = setInterval(() => {
+            const elapsed = performance.now() - start;
+            letters.forEach((span, index) => {
+                const settleAt = TITLE_SHUFFLE * (0.55 + 0.45 * index / Math.max(count - 1, 1));
+                if (elapsed >= settleAt) {
+                    span.style.fontFamily = "";
+                    span.style.transform = "";
+                } else {
+                    span.style.fontFamily = TITLE_FONTS[Math.floor(Math.random() * TITLE_FONTS.length)];
+                    span.style.transform = "translateY(" + (Math.random() * 6 - 3).toFixed(1) + "px)";
+                }
+            });
+            if (elapsed >= TITLE_SHUFFLE) {
+                clearInterval(morphTimer);
+                detailTitle.textContent = text;
+                detailTitle.classList.remove("is-morphing");
+                detailTitle.style.minHeight = "";
+            }
+        }, 70);
+    }
+
+    /* DETAIL PAGE SUBHEADING: types itself out. */
+    let subheadingTimer = null;
+    function typeSubheading(text) {
+        clearTimeout(subheadingTimer);
+        detailText.textContent = "";
+        detailText.classList.remove("typing");
+        if (!text) return;
+        if (reduceMotion) { detailText.textContent = text; return; }
+        detailText.classList.add("typing");
+        let index = 0;
+        const next = () => {
+            index += 1;
+            detailText.textContent = text.slice(0, index);
+            if (index < text.length) subheadingTimer = setTimeout(next, TYPING_SPEED);
+            else detailText.classList.remove("typing");
+        };
+        subheadingTimer = setTimeout(next, TITLE_SHUFFLE * 0.6);
+    }
+
+    /* Line the title and subheading up with the left edge
+       of the Milo logo. */
+    const logoImage = document.querySelector("#introGif");
+    const layoutLeft = element => {
+        let x = 0;
+        for (let node = element; node; node = node.offsetParent) x += node.offsetLeft;
+        return x;
+    };
+    function alignDetailText() {
+        if (!logoImage || !artworkOpen) return;
+        const logoLeft = layoutLeft(logoImage) + logoImage.offsetWidth * (78 / 1920);
+        [detailTitle, detailText].forEach(element => {
+            element.style.removeProperty("left");
+            const shift = logoLeft - layoutLeft(element);
+            element.style.setProperty("position", "relative", "important");
+            element.style.setProperty("left", shift + "px", "important");
+        });
+    }
+    window.addEventListener("resize", alignDetailText);
 
     function openFocus(gridImage) {
         const key = gridImage.dataset.detailKey;
@@ -393,8 +510,9 @@ document.addEventListener("DOMContentLoaded", () => {
             });
         }
 
-        detailTitle.textContent = title.textContent;
-        detailText.textContent = description.textContent;
+        const customTitle = artworkNumber && DETAIL_TITLES[artworkNumber];
+        morphTitle(customTitle || title.textContent);
+        typeSubheading(description ? description.textContent.trim() : "");
         rightColumn.innerHTML = "";
         rightColumn.scrollTop = 0;
 
@@ -402,6 +520,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         detailPage.style.display = "block";
         requestAnimationFrame(() => {
+            alignDetailText();
             detailPage.classList.add("active");
             scheduleMasonryUpdate();
         });
@@ -768,23 +887,28 @@ document.addEventListener("DOMContentLoaded", () => {
         } else {
             collabMenu.innerHTML = '<li class="collab-empty">Links coming soon</li>';
         }
-        /* Line Collaborators up with the Milo logo: its text
-           sits on the logo's baseline, and it is as far from
-           the right edge as the logo is from the left. */
+        /* Line Collaborators up with the Milo logo: the tops
+           of its capitals line up with the top of the "M", and
+           it is as far from the right edge as the logo is from
+           the left. */
         const logo = document.querySelector("#introGif");
         const LOGO_LEFT = 78 / 1920;      // logo's left edge inside the GIF
-        const LOGO_BASELINE = 815 / 1080; // bottom of "Milo." inside the GIF
+        const LOGO_TOP = 364 / 1080;      // top of the "M" inside the GIF
+        const capCanvas = document.createElement("canvas").getContext("2d");
         const alignCollab = () => {
             if (!logo || !logo.offsetWidth) return;
             const r = logo.getBoundingClientRect();
             collab.style.right = (r.left + r.width * LOGO_LEFT) + "px";
-            const baseline = r.top + r.height * LOGO_BASELINE;
+            const logoTop = r.top + r.height * LOGO_TOP;
+            const style = getComputedStyle(collabToggle);
+            capCanvas.font = style.fontWeight + " " + style.fontSize + " " + style.fontFamily;
+            const capHeight = capCanvas.measureText("C").actualBoundingBoxAscent || parseFloat(style.fontSize) * 0.72;
             const probe = document.createElement("span");
             probe.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline";
             collabToggle.appendChild(probe);
             const offset = probe.getBoundingClientRect().top - collabToggle.getBoundingClientRect().top;
             probe.remove();
-            collab.style.top = (baseline - offset) + "px";
+            collab.style.top = (logoTop - (offset - capHeight)) + "px";
         };
         alignCollab();
         window.addEventListener("resize", alignCollab);
