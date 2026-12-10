@@ -74,6 +74,8 @@ const ANIMATION_SPEED = 0.7;
    { name: "Friend Name", url: "https://their-site.com" },
 ====================================================== */
 const COLLABORATORS = [
+    { name: "Alex", url: "https://syrvetra.github.io/GraphicDesignPortfolio/#work" },
+    { name: "Derin", url: "http://derinna.com" },
 ];
 
 /* ======================================================
@@ -93,14 +95,16 @@ const HOVER_ANIMATIONS = {
    OPENING INTRO TIMING (milliseconds)
    INTRO_GIF_LENGTH  how long intro.gif plays (5280 now;
                      change it if the GIF is replaced)
-   INTRO_HOLD        pause on the last frame before zooming
+   INTRO_HOLD        pause on the last frame (portfolio
+                     showing inside the period) before zooming
    INTRO_ZOOM        how long the zoom into the period takes
    INTRO_DOT         where the period is in the GIF, in %
+                     (x, y = centre; r = radius, % of width)
 ====================================================== */
 const INTRO_GIF_LENGTH = 5280;
 const INTRO_HOLD = 1000;
 const INTRO_ZOOM = 1400;
-const INTRO_DOT = { x: 92.27, y: 66.94 };
+const INTRO_DOT = { x: 92.27, y: 66.94, r: 4.7 };
 
 const TYPING_SPEED = 24; /* milliseconds per letter */
 
@@ -645,27 +649,59 @@ document.addEventListener("DOMContentLoaded", () => {
             setTimeout(() => splash.remove(), fadeTime + 100);
             scheduleBlurPatches();
         };
-        const zoomIntro = () => {
-            if (reduceMotion) { endIntro(); return; }
+        /* Where the period sits on screen right now. */
+        const dotOnScreen = () => {
             const vw = window.innerWidth;
             const vh = window.innerHeight;
             const gw = splashImg.naturalWidth || 1920;
             const gh = splashImg.naturalHeight || 1080;
             const fit = Math.min(vw / gw, vh / gh);
-            const dotX = (vw - gw * fit) / 2 + gw * fit * INTRO_DOT.x / 100;
-            const dotY = (vh - gh * fit) / 2 + gh * fit * INTRO_DOT.y / 100;
-            const dotSize = Math.max(gw * fit * 0.09, 4);
-            const scale = (Math.max(vw, vh) * 2.2) / dotSize;
-            splashImg.style.transformOrigin = dotX + "px " + dotY + "px";
-            splashImg.style.transition = "transform " + INTRO_ZOOM + "ms cubic-bezier(.7,0,.85,.2)";
-            requestAnimationFrame(() => { splashImg.style.transform = "scale(" + scale + ")"; });
-            introTimer = setTimeout(() => {
-                introDone = false;
-                endIntro(INTRO_ZOOM * 0.45);
-            }, INTRO_ZOOM * 0.55);
+            return {
+                x: (vw - gw * fit) / 2 + gw * fit * INTRO_DOT.x / 100,
+                y: (vh - gh * fit) / 2 + gh * fit * INTRO_DOT.y / 100,
+                r: gw * fit * INTRO_DOT.r / 100
+            };
+        };
+        /* Cut a round window where the period is, so the
+           portfolio shows inside it. */
+        const setWindow = (dot, radius) => {
+            const mask = "radial-gradient(circle at " + dot.x + "px " + dot.y + "px, transparent " +
+                radius + "px, #000 " + (radius + 1) + "px)";
+            splash.style.webkitMaskImage = mask;
+            splash.style.maskImage = mask;
+        };
+        const openWindow = () => {
+            if (introDone) return;
+            setWindow(dotOnScreen(), dotOnScreen().r);
+            introTimer = setTimeout(zoomIntro, INTRO_HOLD);
+        };
+        /* Zoom into the period: the window grows with it until
+           the portfolio fills the screen. No fade. */
+        const zoomIntro = () => {
+            if (introDone) return;
+            const dot = dotOnScreen();
+            const vw = window.innerWidth;
+            const vh = window.innerHeight;
+            const farthest = Math.hypot(Math.max(dot.x, vw - dot.x), Math.max(dot.y, vh - dot.y));
+            const endScale = farthest / dot.r + 1;
+            const duration = reduceMotion ? 0 : INTRO_ZOOM;
+            const ease = t => t * t * t;
+            splashImg.style.transformOrigin = dot.x + "px " + dot.y + "px";
+            const startTime = performance.now();
+            const step = now => {
+                if (introDone) return;
+                const t = duration ? Math.min((now - startTime) / duration, 1) : 1;
+                const scale = 1 + (endScale - 1) * ease(t);
+                splashImg.style.transform = "scale(" + scale + ")";
+                setWindow(dot, dot.r * scale);
+                if (t < 1) requestAnimationFrame(step);
+                else endIntro(0);
+            };
+            requestAnimationFrame(step);
         };
         const startIntro = () => {
-            introTimer = setTimeout(zoomIntro, INTRO_GIF_LENGTH + INTRO_HOLD);
+            clearTimeout(safetyTimer);
+            introTimer = setTimeout(openWindow, INTRO_GIF_LENGTH);
         };
         if (splashImg.complete && splashImg.naturalWidth) startIntro();
         else {
@@ -675,8 +711,8 @@ document.addEventListener("DOMContentLoaded", () => {
         /* Click or press a key to skip. */
         splash.addEventListener("click", () => endIntro(400));
         document.addEventListener("keydown", () => endIntro(400), { once: true });
-        /* Never get stuck on a slow connection. */
-        setTimeout(() => endIntro(), 15000);
+        /* Never get stuck if the GIF never loads. */
+        var safetyTimer = setTimeout(() => endIntro(), 15000);
     }
 
     /* --------------------------------------------------
