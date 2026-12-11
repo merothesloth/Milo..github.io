@@ -2925,7 +2925,7 @@ body:has(#detailPage.active) #collab {
     margin: 0 0 clamp(14px, 2vh, 26px) !important;
     font-size: clamp(56px, 8vw, 150px) !important;
     line-height: 1 !important;
-    overflow-wrap: anywhere;
+    overflow-wrap: normal;
     text-align: center !important;
 }
 

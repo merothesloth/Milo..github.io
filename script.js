@@ -29,9 +29,9 @@ const DETAIL_IMAGES = {
    Leave either one as "" if you don't want it.
 ====================================================== */
 const DETAIL_INFO = {
-    "1-1":  { title: "Title", text: "flower inspired amazing cool stuff" },
-    "1-2":  { title: "Title", text: "" },
-    "1-3":  { title: "Title", text: "" },
+    "1-1":  { title: "Dark Denim Flower Jeans", text: "Made from a hand-drafted pattern, with movement and comfort in mind. Dark, heavyweight denim with light silk pockets and fold-up hems." },
+    "1-2":  { title: "Linen Floral Breath Shirt", text: "Double collar, bias tape hems, and lightweight linen for, void of armholes, favoring for a unique shoulder hem." },
+    "1-3":  { title: "Garden Jeans", text: "Heavyweight jeans made from recycled blankets, featuring a custom key holder, and long inside hems. Picnic and outdoor pants are upcycled and feature painted back pockets and picnic tablecloth permanently pinned to the front." },
     "1-4":  { title: "Title", text: "" },
     "1-5":  { title: "Title", text: "" },
     "1-6":  { title: "Title", text: "" },
@@ -303,8 +303,20 @@ document.addEventListener("DOMContentLoaded", () => {
         const logoRect = logoImage.getBoundingClientRect();
         const left = logoRect.left + logoRect.width * (78 / 1920);
         const imageLeft = focusImage.getBoundingClientRect().left || window.innerWidth / 2;
+        const columnRight = document.querySelector("#leftColumn").getBoundingClientRect().right;
+        const right = Math.min(imageLeft - 40, columnRight - 24);
         focusInfo.style.setProperty("left", (left - parentRect.left) + "px", "important");
-        focusInfo.style.setProperty("width", Math.max(imageLeft - left - 40, 200) + "px", "important");
+        focusInfo.style.setProperty("width", Math.max(right - left, 200) + "px", "important");
+        /* Long titles: shrink until every word fits, and keep
+           the title to at most three lines. */
+        focusTitle.style.removeProperty("font-size");
+        let size = parseFloat(getComputedStyle(focusTitle).fontSize);
+        const lineLimit = size * 3.2;
+        while (size > 28 && (focusTitle.scrollWidth > focusTitle.clientWidth + 1 ||
+               focusTitle.getBoundingClientRect().height > lineLimit)) {
+            size -= 4;
+            focusTitle.style.setProperty("font-size", size + "px", "important");
+        }
         /* Title starts a quarter of the way down the screen,
            with the text the usual distance below it. */
         const top = window.innerHeight * 0.25 - parentRect.top;
