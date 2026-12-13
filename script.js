@@ -32,11 +32,14 @@ const DETAIL_IMAGES = {
            image as a stand-in cover.
    images: the detail image numbers (as in DETAIL_IMAGES),
            in the order they should appear.
+   photoOnly: true = clicking an image in this folder shows
+           just the image, centred on the screen, with no
+           title or description.
 ====================================================== */
 const DETAIL_FOLDERS = {
     2: [
         { name: "Projects and Zines", logo: "", images: [27, 29, 8] },
-        { name: "Posters", logo: "", images: [1, 4, 9, 10, 11, 12, 14, 17, 19, 22, 30, 31, 33] }
+        { name: "Posters", logo: "", photoOnly: true, images: [1, 4, 9, 10, 11, 12, 14, 17, 19, 22, 30, 31, 33] }
     ]
 };
 
@@ -378,8 +381,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
         /* The photo's own title (DETAIL_INFO), big, with its
            text underneath. The logo stays in place. */
-        focusTitle.textContent = info.title || "";
-        focusTitle.hidden = !info.title;
+        const photoOnly = Boolean(currentFolder && currentFolder.photoOnly);
+        detailPage.classList.toggle("photo-only", photoOnly);
+        focusTitle.textContent = photoOnly ? "" : (info.title || "");
+        focusTitle.hidden = !focusTitle.textContent;
 
         /* Show the grid copy straight away, then swap in
            the sharper large copy once it has loaded. */
@@ -397,7 +402,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         focusOpen = true;
         detailPage.classList.add("focused");
-        typeText(info.text || "");
+        typeText(photoOnly ? "" : (info.text || ""));
         focusView.focus({ preventScroll: true });
         detailPage.scrollTop = 0;
         placeFocusInfo();
@@ -406,7 +411,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function closeFocus() {
         if (!focusOpen) return;
         focusOpen = false;
-        detailPage.classList.remove("focused");
+        detailPage.classList.remove("focused", "photo-only");
         typeText("");
     }
 
@@ -513,11 +518,13 @@ document.addEventListener("DOMContentLoaded", () => {
     -------------------------------------------------- */
     let folderArtwork = null; /* artwork whose folders are showing */
     let folderOpen = false;   /* inside one of its folders */
+    let currentFolder = null; /* the folder that is open */
 
     function showFolders(artworkNumber) {
         loadToken += 1;
         folderArtwork = artworkNumber;
         folderOpen = false;
+        currentFolder = null;
         rightColumn.innerHTML = "";
         rightColumn.scrollTop = 0;
         rightColumn.classList.add("show-folders");
@@ -566,6 +573,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function openFolder(artworkNumber, folder) {
         folderOpen = true;
+        currentFolder = folder;
         rightColumn.classList.remove("show-folders");
         rightColumn.innerHTML = "";
         rightColumn.scrollTop = 0;
@@ -621,6 +629,7 @@ document.addEventListener("DOMContentLoaded", () => {
         rightColumn.classList.remove("show-folders");
         folderArtwork = null;
         folderOpen = false;
+        currentFolder = null;
 
         if (artworkNumber && DETAIL_FOLDERS[artworkNumber]) showFolders(artworkNumber);
         else if (artworkNumber) buildDetailGrid(artworkNumber);

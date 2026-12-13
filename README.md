@@ -59,6 +59,7 @@ Graphic Design opens on two folders, "Projects and Zines" and "Posters". Clickin
 - `name`: shown under the folder.
 - `logo`: your folder logo, e.g. `images/folders/posters.png`. A `.gif` works, and so does an `.mp4` or `.webm`, which loops muted. Left as `""`, the folder's first image is used as a stand-in cover.
 - `images`: the detail image numbers in that folder, in order.
+- `photoOnly: true` (set on Posters): clicking an image shows just the image, centred on the screen, with no title or description.
 
 Any other artwork can get folders the same way.
 

@@ -3279,3 +3279,26 @@ body.about-open #bottomAnimation {
         width: min(78vw, 320px);
     }
 }
+
+
+/* Folders with photoOnly (Posters): the clicked image sits
+   alone in the middle of the screen, no title or text. */
+#detailPage.focused.photo-only #focusView {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    width: auto;
+    height: 100vh;
+    height: 100dvh;
+    padding: clamp(30px, 6vh, 70px) clamp(16px, 4vw, 60px);
+}
+
+#detailPage.focused.photo-only #focusImage {
+    width: auto;
+    max-width: 100%;
+    max-height: 100%;
+}
+
+#detailPage.focused.photo-only #focusInfo {
+    display: none !important;
+}
