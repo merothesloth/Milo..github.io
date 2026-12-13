@@ -51,13 +51,18 @@ const FLIP_FRAMES = 7;
            image as a stand-in cover.
    images: the detail image numbers (as in DETAIL_IMAGES),
            in the order they should appear.
+   scroll: true = the folder is one long page you scroll
+           down: each piece fills the right-hand side, with
+           its title and text centred to its right, and the
+           folder name as a heading over the top. Pieces in
+           it don't open when clicked (a zine still flips).
    photoOnly: true = clicking an image in this folder shows
            just the image, centred on the screen, with no
            title or description.
 ====================================================== */
 const DETAIL_FOLDERS = {
     2: [
-        { name: "Projects and Zines", logo: "", images: [27, 29, 8] },
+        { name: "Projects and Zines", logo: "", scroll: true, images: [27, 29, 8] },
         { name: "Posters", logo: "", photoOnly: true, images: [1, 4, 9, 10, 11, 12, 14, 17, 19, 22, 30, 31, 33] }
     ]
 };
@@ -411,6 +416,12 @@ document.addEventListener("DOMContentLoaded", () => {
         focusImage.hidden = true;
     }
 
+    /* Put the zine back in the photo view, closed. */
+    function parkZine() {
+        closeZine();
+        if (zine.parentNode !== focusView) focusView.appendChild(zine);
+    }
+
     function closeZine() {
         if (zineTimer) clearTimeout(zineTimer);
         zineTimer = null;
@@ -474,7 +485,7 @@ document.addEventListener("DOMContentLoaded", () => {
         flipZine(event.clientX > box.left + box.width / 2 ? 1 : -1);
     });
     document.addEventListener("keydown", event => {
-        if (!zineInfo || !focusOpen) return;
+        if (!zineInfo || !(focusOpen || rightColumn.contains(zine))) return;
         if (event.key === "ArrowRight") { event.preventDefault(); flipZine(1); }
         if (event.key === "ArrowLeft") { event.preventDefault(); flipZine(-1); }
     });
@@ -742,6 +753,8 @@ document.addEventListener("DOMContentLoaded", () => {
         folderArtwork = artworkNumber;
         folderOpen = false;
         currentFolder = null;
+        parkZine();
+        rightColumn.classList.remove("scroll-folder");
         rightColumn.innerHTML = "";
         rightColumn.scrollTop = 0;
         rightColumn.classList.add("show-folders");
@@ -791,10 +804,15 @@ document.addEventListener("DOMContentLoaded", () => {
     function openFolder(artworkNumber, folder) {
         folderOpen = true;
         currentFolder = folder;
+        parkZine();
         rightColumn.classList.remove("show-folders");
         rightColumn.innerHTML = "";
         rightColumn.scrollTop = 0;
         detailPage.scrollTop = 0;
+        if (folder.scroll) {
+            buildScrollFolder(artworkNumber, folder);
+            return;
+        }
 
         const back = document.createElement("button");
         back.type = "button";
@@ -807,6 +825,75 @@ document.addEventListener("DOMContentLoaded", () => {
         rightColumn.appendChild(back);
 
         buildDetailGrid(artworkNumber, folder.images);
+    }
+
+    /* A folder you scroll through: one section per piece,
+       the piece large on the left of the section, its title
+       and text centred on the right. Nothing opens on click. */
+    function buildScrollFolder(artworkNumber, folder) {
+        loadToken += 1;
+        rightColumn.classList.add("scroll-folder");
+
+        folder.images.forEach((detailNumber, index) => {
+            const key = `${artworkNumber}-${detailNumber}`;
+            const info = DETAIL_INFO[key] || {};
+            const section = document.createElement("section");
+            section.className = "scroll-piece";
+
+            if (index === 0) {
+                const heading = document.createElement("h2");
+                heading.className = "scroll-folder-heading";
+                heading.textContent = folder.name;
+                section.appendChild(heading);
+
+                const back = document.createElement("button");
+                back.type = "button";
+                back.className = "folder-back scroll-back";
+                back.textContent = "Back to folders";
+                back.addEventListener("click", event => {
+                    event.stopPropagation();
+                    showFolders(artworkNumber);
+                });
+                section.appendChild(back);
+            }
+
+            const work = document.createElement("div");
+            work.className = "scroll-work";
+            if (DETAIL_ZINES[key]) {
+                work.appendChild(zine);
+                openZine(key);
+            } else {
+                const image = document.createElement("img");
+                image.alt = info.title || "";
+                image.decoding = "async";
+                image.draggable = false;
+                loadWithFallback(image, imageCandidates(`art${artworkNumber}-detail${detailNumber}`, "large"), () => {});
+                work.appendChild(image);
+            }
+
+            const text = document.createElement("div");
+            text.className = "scroll-text";
+            if (info.title) {
+                const title = document.createElement("h3");
+                title.textContent = info.title;
+                text.appendChild(title);
+            }
+            if (info.text) {
+                const p = document.createElement("p");
+                p.textContent = info.text;
+                text.appendChild(p);
+            }
+
+            section.append(work, text);
+            rightColumn.appendChild(section);
+        });
+
+        /* Start the panel at the very top of the screen. */
+        rightColumn.style.setProperty("--scroll-folder-top", "0px");
+        requestAnimationFrame(() => {
+            const top = rightColumn.getBoundingClientRect().top - detailPage.getBoundingClientRect().top + detailPage.scrollTop;
+            rightColumn.style.setProperty("--scroll-folder-top", Math.max(0, top) + "px");
+        });
     }
 
     /* --------------------------------------------------
@@ -841,9 +928,10 @@ document.addEventListener("DOMContentLoaded", () => {
         const customTitle = artworkNumber && DETAIL_TITLES[artworkNumber];
         detailTitle.textContent = customTitle || title.textContent;
         typeSubheading(description ? description.textContent.trim() : "");
+        parkZine();
         rightColumn.innerHTML = "";
         rightColumn.scrollTop = 0;
-        rightColumn.classList.remove("show-folders");
+        rightColumn.classList.remove("show-folders", "scroll-folder");
         folderArtwork = null;
         folderOpen = false;
         currentFolder = null;
@@ -864,6 +952,7 @@ document.addEventListener("DOMContentLoaded", () => {
     -------------------------------------------------- */
     function closeArtwork() {
         closeFocus();
+        parkZine();
         artworkOpen = false;
         loadToken += 1;
 
