@@ -74,10 +74,26 @@ const ANIMATION_SPEED = 0.7;
    { name: "Friend Name", url: "https://their-site.com" },
 ====================================================== */
 /* ======================================================
-   EDIT HERE: ABOUT ME (top-right dropdown)
-   Leave a blank line between paragraphs.
+   EDIT HERE: ABOUT ME (opens from "About me", top right)
+   name:  the words of the heading. Words listed in
+          greyWords are shown in light grey.
+   text:  the paragraph. Leave a blank line between
+          paragraphs if you add more.
+   links: the buttons under the text. Put the address
+          between the quotes ("mailto:you@example.com" for
+          email). A link left empty shows but can't be clicked.
+   The drawing is images/about-drawing.webp.
 ====================================================== */
-const ABOUT_ME = `Write something about yourself here.`;
+const ABOUT_ME = {
+    name: "Milo Szenher Raimes",
+    greyWords: ["Szenher"],
+    text: `New York-based with backgrounds in graphic design, sculpture, and textiles. Practice combines playful design with dark grunge aesthetics, branching into abstract and imaginary concepts. Combining this with an ongoing interest in 3D rendering, VFX, and printmaking, projects are ever-evolving and take many turns away from other traditional physical / digital media.`,
+    links: [
+        { label: "Email", href: "" },
+        { label: "Instagram", href: "" },
+        { label: "Resume", href: "" }
+    ]
+};
 
 const COLLABORATORS = [
     { name: "Alex", url: "https://syrvetra.github.io/GraphicDesignPortfolio/#work" },
@@ -900,12 +916,76 @@ document.addEventListener("DOMContentLoaded", () => {
         /* About me text */
         const aboutToggle = document.querySelector("#aboutToggle");
         const aboutPanel = document.querySelector("#aboutPanel");
+        let fitAboutName = () => {};
         if (aboutPanel) {
-            ABOUT_ME.trim().split(/\n\s*\n/).forEach(paragraph => {
+            const card = document.createElement("div");
+            card.className = "about-card";
+
+            const drawing = document.createElement("img");
+            drawing.className = "about-drawing";
+            drawing.src = "images/about-drawing.webp";
+            drawing.alt = "";
+
+            const body = document.createElement("div");
+            body.className = "about-body";
+
+            const name = document.createElement("h2");
+            name.className = "about-name";
+            ABOUT_ME.name.trim().split(/\s+/).forEach((word, i) => {
+                if (i) name.appendChild(document.createTextNode(" "));
+                const span = document.createElement("span");
+                span.textContent = word;
+                if (ABOUT_ME.greyWords.includes(word)) span.className = "about-grey";
+                name.appendChild(span);
+            });
+
+            const text = document.createElement("div");
+            text.className = "about-text";
+            ABOUT_ME.text.trim().split(/\n\s*\n/).forEach(paragraph => {
                 const p = document.createElement("p");
                 p.textContent = paragraph.trim();
-                aboutPanel.appendChild(p);
+                text.appendChild(p);
             });
+
+            const links = document.createElement("div");
+            links.className = "about-links";
+            ABOUT_ME.links.forEach(({ label, href }) => {
+                const a = document.createElement("a");
+                a.textContent = label;
+                if (href) {
+                    a.href = href;
+                    if (!href.startsWith("mailto:")) {
+                        a.target = "_blank";
+                        a.rel = "noopener";
+                    }
+                }
+                links.appendChild(a);
+            });
+
+            body.append(name, text, links);
+            card.append(drawing, body);
+            aboutPanel.appendChild(card);
+
+            /* The name stretches to the width of the paragraph,
+               as in the design. */
+            fitAboutName = () => {
+                if (aboutPanel.hidden) return;
+                /* Start the card just below the logo and menu. */
+                const headerBottom = Math.max(
+                    logo ? logo.getBoundingClientRect().top + logo.getBoundingClientRect().height * 805 / 1080 : 0,
+                    collab.getBoundingClientRect().bottom
+                );
+                aboutPanel.style.setProperty("--about-top", Math.round(headerBottom + 16) + "px");
+                name.style.fontSize = "";
+                const target = text.clientWidth;
+                const natural = name.scrollWidth;
+                if (target && natural) {
+                    const size = parseFloat(getComputedStyle(name).fontSize);
+                    name.style.fontSize = (size * target / natural) + "px";
+                }
+            };
+            window.addEventListener("resize", fitAboutName);
+            if (document.fonts) document.fonts.ready.then(fitAboutName);
         }
         /* One dropdown open at a time. */
         const menus = [[aboutToggle, aboutPanel], [collabToggle, collabMenu]].filter(([t, m]) => t && m);
@@ -915,6 +995,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 t.setAttribute("aria-expanded", String(isThis));
                 m.hidden = !isThis;
             });
+            fitAboutName();
         };
         menus.forEach(([toggle, menu]) => {
             toggle.addEventListener("click", event => {
