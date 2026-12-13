@@ -52,10 +52,10 @@ const FLIP_FRAMES = 7;
    images: the detail image numbers (as in DETAIL_IMAGES),
            in the order they should appear.
    scroll: true = the folder is one long page you scroll
-           down: each piece fills the right-hand side, with
-           its title and text centred to its right, and the
-           folder name as a heading over the top. Pieces in
-           it don't open when clicked (a zine still flips).
+           down: one screen per piece, its title on top, the
+           piece as large as fits, and its text (small)
+           underneath. Pieces in it don't open when clicked
+           (a zine still flips).
    photoOnly: true = clicking an image in this folder shows
            just the image, centred on the screen, with no
            title or description.
@@ -828,8 +828,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     /* A folder you scroll through: one section per piece,
-       the piece large on the left of the section, its title
-       and text centred on the right. Nothing opens on click. */
+       its title on top, the piece as large as fits, and a
+       small description underneath. Nothing opens on click. */
     function buildScrollFolder(artworkNumber, folder) {
         loadToken += 1;
         rightColumn.classList.add("scroll-folder");
@@ -841,11 +841,6 @@ document.addEventListener("DOMContentLoaded", () => {
             section.className = "scroll-piece";
 
             if (index === 0) {
-                const heading = document.createElement("h2");
-                heading.className = "scroll-folder-heading";
-                heading.textContent = folder.name;
-                section.appendChild(heading);
-
                 const back = document.createElement("button");
                 back.type = "button";
                 back.className = "folder-back scroll-back";
@@ -856,6 +851,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 });
                 section.appendChild(back);
             }
+
+            const title = document.createElement("h3");
+            title.className = "scroll-title";
+            title.textContent = info.title || "";
 
             const work = document.createElement("div");
             work.className = "scroll-work";
@@ -871,20 +870,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 work.appendChild(image);
             }
 
-            const text = document.createElement("div");
-            text.className = "scroll-text";
-            if (info.title) {
-                const title = document.createElement("h3");
-                title.textContent = info.title;
-                text.appendChild(title);
-            }
-            if (info.text) {
-                const p = document.createElement("p");
-                p.textContent = info.text;
-                text.appendChild(p);
-            }
+            const text = document.createElement("p");
+            text.className = "scroll-description";
+            text.textContent = info.text || "";
 
-            section.append(work, text);
+            section.append(title, work, text);
             rightColumn.appendChild(section);
         });
 
