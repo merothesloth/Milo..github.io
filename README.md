@@ -53,6 +53,15 @@ Each detail page shows its title, with the subheading typing itself out undernea
 
 When a detail image is clicked, the logo hides and its title (`title` in `DETAIL_INFO` in `script.js`) shows big on the left, starting a quarter of the way down the screen, centred, with its `text` underneath (lined up with the left edge). Every photo has a placeholder title "Title" to replace.
 
+## Folders inside a detail page
+
+Graphic Design opens on two folders, "Projects and Zines" and "Posters". Clicking a folder shows only its images; "Back to folders" or Escape goes back. Set them up in `DETAIL_FOLDERS` in `script.js`:
+- `name`: shown under the folder.
+- `logo`: your folder logo, e.g. `images/folders/posters.png`. A `.gif` works, and so does an `.mp4` or `.webm`, which loops muted. Left as `""`, the folder's first image is used as a stand-in cover.
+- `images`: the detail image numbers in that folder, in order.
+
+Any other artwork can get folders the same way.
+
 ## About me
 
 Clicking "About me" opens a card laid out like the About me design: the drawing (`images/about-drawing.webp`) on the left, and the name, paragraph and links on the right. It fades in (`ABOUT_FADE` in `script.js`, 0.8 seconds) while the logo, Collaborators and the four artworks with their names fade out. Its black tint covers the whole page, with the bottom-left and bottom-right animations on top. The bottom-right animation slides down and to the right at the same speed, just far enough that it doesn't cover any of the text. Click outside it or press Escape to close it; that click only closes it. On phones the drawing sits above the words.
