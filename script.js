@@ -21,6 +21,26 @@ const DETAIL_IMAGES = {
 };
 
 /* ======================================================
+   EDIT HERE: FOLDERS INSIDE A DETAIL PAGE
+   An artwork listed here opens on its folders instead of
+   one grid of images. Clicking a folder shows its images;
+   "Back to folders" (or Escape) goes back.
+   name:   the folder's name, shown under the logo.
+   logo:   your folder logo, e.g. "images/folders/posters.png".
+           A .gif works, and so does an .mp4 / .webm (it
+           loops, muted). Leave "" to use the folder's first
+           image as a stand-in cover.
+   images: the detail image numbers (as in DETAIL_IMAGES),
+           in the order they should appear.
+====================================================== */
+const DETAIL_FOLDERS = {
+    2: [
+        { name: "Projects and Zines", logo: "", images: [27, 29, 8] },
+        { name: "Posters", logo: "", images: [1, 4, 9, 10, 11, 12, 14, 17, 19, 22, 30, 31, 33] }
+    ]
+};
+
+/* ======================================================
    EDIT HERE: TITLE AND DESCRIPTION FOR EACH DETAIL IMAGE
    The key is "ARTWORK NUMBER-DETAIL IMAGE NUMBER".
    Example: "1-2" is images/art1-detail2.jpg
@@ -421,9 +441,9 @@ document.addEventListener("DOMContentLoaded", () => {
        Images fade in one after another, in order, so the
        layout never jumps around while they load.
     -------------------------------------------------- */
-    function buildDetailGrid(artworkNumber) {
+    function buildDetailGrid(artworkNumber, onlyNumbers) {
         const token = ++loadToken;
-        const numbers = DETAIL_IMAGES[artworkNumber] || [];
+        const numbers = onlyNumbers || DETAIL_IMAGES[artworkNumber] || [];
         const slots = [];
         let nextToReveal = 0;
 
@@ -489,6 +509,82 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     /* --------------------------------------------------
+       FOLDERS (DETAIL_FOLDERS)
+    -------------------------------------------------- */
+    let folderArtwork = null; /* artwork whose folders are showing */
+    let folderOpen = false;   /* inside one of its folders */
+
+    function showFolders(artworkNumber) {
+        loadToken += 1;
+        folderArtwork = artworkNumber;
+        folderOpen = false;
+        rightColumn.innerHTML = "";
+        rightColumn.scrollTop = 0;
+        rightColumn.classList.add("show-folders");
+
+        DETAIL_FOLDERS[artworkNumber].forEach(folder => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "detail-folder";
+            button.setAttribute("aria-label", folder.name);
+
+            const cover = document.createElement("div");
+            cover.className = "detail-folder-logo";
+            if (folder.logo && /\.(mp4|webm)$/i.test(folder.logo)) {
+                const video = document.createElement("video");
+                video.src = folder.logo;
+                video.muted = true;
+                video.loop = true;
+                video.autoplay = true;
+                video.playsInline = true;
+                cover.appendChild(video);
+            } else {
+                const image = document.createElement("img");
+                image.alt = "";
+                image.decoding = "async";
+                if (folder.logo) {
+                    image.src = folder.logo;
+                } else if (folder.images.length) {
+                    cover.classList.add("stand-in");
+                    loadWithFallback(image, imageCandidates(`art${artworkNumber}-detail${folder.images[0]}`, "thumb"), () => {});
+                }
+                cover.appendChild(image);
+            }
+
+            const label = document.createElement("span");
+            label.className = "detail-folder-name";
+            label.textContent = folder.name;
+
+            button.append(cover, label);
+            button.addEventListener("click", event => {
+                event.stopPropagation();
+                openFolder(artworkNumber, folder);
+            });
+            rightColumn.appendChild(button);
+        });
+    }
+
+    function openFolder(artworkNumber, folder) {
+        folderOpen = true;
+        rightColumn.classList.remove("show-folders");
+        rightColumn.innerHTML = "";
+        rightColumn.scrollTop = 0;
+        detailPage.scrollTop = 0;
+
+        const back = document.createElement("button");
+        back.type = "button";
+        back.className = "folder-back";
+        back.textContent = "Back to folders";
+        back.addEventListener("click", event => {
+            event.stopPropagation();
+            showFolders(artworkNumber);
+        });
+        rightColumn.appendChild(back);
+
+        buildDetailGrid(artworkNumber, folder.images);
+    }
+
+    /* --------------------------------------------------
        OPEN ARTWORK DETAIL PAGE
     -------------------------------------------------- */
     function openArtwork(piece) {
@@ -522,8 +618,12 @@ document.addEventListener("DOMContentLoaded", () => {
         typeSubheading(description ? description.textContent.trim() : "");
         rightColumn.innerHTML = "";
         rightColumn.scrollTop = 0;
+        rightColumn.classList.remove("show-folders");
+        folderArtwork = null;
+        folderOpen = false;
 
-        if (artworkNumber) buildDetailGrid(artworkNumber);
+        if (artworkNumber && DETAIL_FOLDERS[artworkNumber]) showFolders(artworkNumber);
+        else if (artworkNumber) buildDetailGrid(artworkNumber);
 
         detailPage.style.display = "block";
         requestAnimationFrame(() => {
@@ -570,6 +670,10 @@ document.addEventListener("DOMContentLoaded", () => {
         if (event.key === "Escape") {
             if (focusOpen) {
                 closeFocus();
+                return;
+            }
+            if (artworkOpen && folderOpen && folderArtwork) {
+                showFolders(folderArtwork);
                 return;
             }
             if (artworkOpen) {
