@@ -21,6 +21,25 @@ const DETAIL_IMAGES = {
 };
 
 /* ======================================================
+   EDIT HERE: FLIPBOOK ZINES
+   The key is a detail image ("ARTWORK-DETAIL", as in
+   DETAIL_INFO). Clicking that image opens the zine as a
+   book you can flip through instead of a single photo.
+   pages: how many pages.
+   path:  the page images, numbered 01, 02, ...
+          (e.g. images/zine/sewing-01.webp), each with a
+          small "-pixel" copy used while a page turns.
+   FLIP_TIME: how long one page turn takes, in ms.
+   FLIP_FRAMES: how many still frames the turn is shown
+          in (fewer = choppier, more like stop motion).
+====================================================== */
+const DETAIL_ZINES = {
+    "2-27": { pages: 12, path: "images/zine/sewing-" }
+};
+const FLIP_TIME = 720;
+const FLIP_FRAMES = 7;
+
+/* ======================================================
    EDIT HERE: FOLDERS INSIDE A DETAIL PAGE
    An artwork listed here opens on its folders instead of
    one grid of images. Clicking a folder shows its images;
@@ -32,11 +51,14 @@ const DETAIL_IMAGES = {
            image as a stand-in cover.
    images: the detail image numbers (as in DETAIL_IMAGES),
            in the order they should appear.
+   photoOnly: true = clicking an image in this folder shows
+           just the image, centred on the screen, with no
+           title or description.
 ====================================================== */
 const DETAIL_FOLDERS = {
     2: [
         { name: "Projects and Zines", logo: "", images: [27, 29, 8] },
-        { name: "Posters", logo: "", images: [1, 4, 9, 10, 11, 12, 14, 17, 19, 22, 30, 31, 33] }
+        { name: "Posters", logo: "", photoOnly: true, images: [1, 4, 9, 10, 11, 12, 14, 17, 19, 22, 30, 31, 33] }
     ]
 };
 
@@ -262,6 +284,201 @@ document.addEventListener("DOMContentLoaded", () => {
 
     focusView.addEventListener("click", closeFocus);
 
+    /* --------------------------------------------------
+       FLIPBOOK ZINE (DETAIL_ZINES)
+       Cover alone on the right, then two-page spreads,
+       then the back cover alone on the left. Click the
+       right page (or press the right arrow) for the next
+       page, the left page (or left arrow) to go back.
+       A page turn is shown in a few still frames, like
+       stop motion, and the pages are slightly pixelated
+       while it turns.
+    -------------------------------------------------- */
+    const zine = document.createElement("div");
+    zine.className = "zine";
+    zine.hidden = true;
+    const zineBook = document.createElement("div");
+    zineBook.className = "zine-book";
+    const makePage = className => {
+        const page = document.createElement("img");
+        page.className = className;
+        page.alt = "";
+        page.draggable = false;
+        return page;
+    };
+    const zineLeft = makePage("zine-page zine-left");
+    const zineRight = makePage("zine-page zine-right");
+    const zineLeaf = document.createElement("div");
+    zineLeaf.className = "zine-leaf";
+    const zineFront = makePage("zine-face zine-front");
+    const zineBack = makePage("zine-face zine-back");
+    zineLeaf.append(zineFront, zineBack);
+    zineBook.append(zineLeft, zineRight, zineLeaf);
+    const makeArrow = (text, label, direction) => {
+        const arrow = document.createElement("button");
+        arrow.type = "button";
+        arrow.className = "zine-arrow";
+        arrow.textContent = text;
+        arrow.setAttribute("aria-label", label);
+        arrow.addEventListener("click", event => {
+            event.stopPropagation();
+            flipZine(direction);
+        });
+        return arrow;
+    };
+    const zinePrev = makeArrow("<---", "Previous page", -1);
+    const zineNext = makeArrow("--->", "Next page", 1);
+    zinePrev.classList.add("zine-prev");
+    zineNext.classList.add("zine-next");
+    zine.append(zinePrev, zineBook, zineNext);
+    focusView.appendChild(zine);
+
+    let zineInfo = null;
+    let zineSpread = 0;   /* 0 = cover; the last one is the back cover */
+    let zineBusy = false;
+    let zineTimer = null;
+    const zinePreloaded = new Set();
+
+    const zineSrc = (n, pixel) => n && zineInfo
+        ? `${zineInfo.path}${String(n).padStart(2, "0")}${pixel ? "-pixel" : ""}.webp`
+        : "";
+    const zineLastSpread = () => Math.floor(zineInfo.pages / 2);
+    /* Pages showing on a spread: [left, right]; 0 = none. */
+    const zinePagesOf = spread => {
+        const left = spread === 0 ? 0 : spread * 2;
+        const right = spread * 2 + 1 <= zineInfo.pages ? spread * 2 + 1 : 0;
+        return [left, right];
+    };
+    const setPage = (img, n, pixel) => {
+        img.style.visibility = n ? "visible" : "hidden";
+        const src = zineSrc(n, pixel);
+        if (src && img.getAttribute("src") !== src) img.src = src;
+    };
+    const zinePreload = () => {
+        for (let n = 1; n <= zineInfo.pages; n += 1) {
+            [true, false].forEach(pixel => {
+                const src = zineSrc(n, pixel);
+                if (zinePreloaded.has(src)) return;
+                zinePreloaded.add(src);
+                const img = new Image();
+                img.src = src;
+            });
+        }
+    };
+    /* The book slides so that a closed cover sits in the
+       middle, and opens out to a centred spread. */
+    const zineSetPosition = spread => {
+        const [, right] = zinePagesOf(spread);
+        zineBook.classList.toggle("is-cover", spread === 0);
+        zineBook.classList.toggle("is-back", spread === zineLastSpread() && !right);
+    };
+    /* The pages underneath poke out very slightly at the
+       outer edges: one thin edge for every two sheets left
+       on that side, at most 3px. */
+    const ZINE_EDGE_COLOURS = ["#d8d3c9", "#8e8a81"];
+    const zineEdges = (img, sheets, direction) => {
+        const layers = Math.min(3, Math.ceil(sheets / 2));
+        const shadows = [];
+        for (let k = 1; k <= layers; k += 1) {
+            shadows.push(`${direction * k}px ${k}px 0 0 ${ZINE_EDGE_COLOURS[(k - 1) % 2]}`);
+        }
+        img.style.boxShadow = shadows.join(", ") || "none";
+    };
+    const zineShowSpread = () => {
+        const [left, right] = zinePagesOf(zineSpread);
+        setPage(zineLeft, left, false);
+        setPage(zineRight, right, false);
+        zineEdges(zineLeft, left ? zineSpread - 1 : 0, -1);
+        zineEdges(zineRight, right ? zineLastSpread() - zineSpread - 1 : 0, 1);
+        zineLeaf.hidden = true;
+        zineSetPosition(zineSpread);
+        zinePrev.disabled = zineSpread === 0;
+        zineNext.disabled = zineSpread === zineLastSpread();
+    };
+
+    function openZine(key) {
+        zineInfo = DETAIL_ZINES[key];
+        zineSpread = 0;
+        zineBusy = false;
+        if (zineTimer) clearTimeout(zineTimer);
+        zineLeaf.classList.remove("turn-forward", "turn-back");
+        zineBook.classList.remove("flipping");
+        zineBook.style.setProperty("--flip-time", FLIP_TIME + "ms");
+        zineBook.style.setProperty("--flip-frames", FLIP_FRAMES);
+        zinePreload();
+        zineShowSpread();
+        zine.hidden = false;
+        focusImage.hidden = true;
+    }
+
+    function closeZine() {
+        if (zineTimer) clearTimeout(zineTimer);
+        zineTimer = null;
+        zineBusy = false;
+        zineInfo = null;
+        zine.hidden = true;
+        focusImage.hidden = false;
+    }
+
+    function flipZine(direction) {
+        if (!zineInfo || zineBusy) return;
+        const target = zineSpread + direction;
+        if (target < 0 || target > zineLastSpread()) return;
+        const [curLeft, curRight] = zinePagesOf(zineSpread);
+        const [newLeft, newRight] = zinePagesOf(target);
+
+        if (reduceMotion) {
+            zineSpread = target;
+            zineShowSpread();
+            return;
+        }
+
+        zineBusy = true;
+        zineBook.classList.add("flipping");
+        /* The turning page, and what stays under it,
+           shown pixelated while it turns. */
+        if (direction > 0) {
+            setPage(zineLeft, curLeft, true);
+            setPage(zineRight, newRight, true);
+            setPage(zineFront, curRight, true);
+            setPage(zineBack, newLeft, true);
+        } else {
+            setPage(zineLeft, newLeft, true);
+            setPage(zineRight, curRight, true);
+            setPage(zineFront, newRight, true);
+            setPage(zineBack, curLeft, true);
+        }
+        zineSetPosition(target);
+        zineLeaf.hidden = false;
+        zineLeaf.classList.remove("turn-forward", "turn-back");
+        void zineLeaf.offsetWidth;
+        zineLeaf.classList.add(direction > 0 ? "turn-forward" : "turn-back");
+
+        zineTimer = setTimeout(() => {
+            zineTimer = null;
+            zineLeaf.classList.remove("turn-forward", "turn-back");
+            zineBook.classList.remove("flipping");
+            zineSpread = target;
+            zineShowSpread();
+            zineBusy = false;
+        }, FLIP_TIME);
+    }
+
+    /* Clicks on the book turn pages; clicks beside it
+       close the zine like any other photo. */
+    zine.addEventListener("click", event => {
+        const box = zineBook.getBoundingClientRect();
+        if (event.clientX < box.left || event.clientX > box.right ||
+            event.clientY < box.top || event.clientY > box.bottom) return;
+        event.stopPropagation();
+        flipZine(event.clientX > box.left + box.width / 2 ? 1 : -1);
+    });
+    document.addEventListener("keydown", event => {
+        if (!zineInfo || !focusOpen) return;
+        if (event.key === "ArrowRight") { event.preventDefault(); flipZine(1); }
+        if (event.key === "ArrowLeft") { event.preventDefault(); flipZine(-1); }
+    });
+
     function typeText(text) {
         if (typingTimer !== null) {
             clearTimeout(typingTimer);
@@ -346,7 +563,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const parentRect = (focusInfo.offsetParent || detailLayout).getBoundingClientRect();
         const logoRect = logoImage.getBoundingClientRect();
         const left = logoRect.left + logoRect.width * (78 / 1920);
-        const imageLeft = focusImage.getBoundingClientRect().left || window.innerWidth / 2;
+        const imageLeft = (zineInfo ? zineBook : focusImage).getBoundingClientRect().left || window.innerWidth / 2;
         const columnRight = document.querySelector("#leftColumn").getBoundingClientRect().right;
         const right = Math.min(imageLeft - 40, columnRight - 24);
         focusInfo.style.setProperty("left", (left - parentRect.left) + "px", "important");
@@ -378,8 +595,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
         /* The photo's own title (DETAIL_INFO), big, with its
            text underneath. The logo stays in place. */
-        focusTitle.textContent = info.title || "";
-        focusTitle.hidden = !info.title;
+        const photoOnly = Boolean(currentFolder && currentFolder.photoOnly);
+        detailPage.classList.toggle("photo-only", photoOnly);
+        focusTitle.textContent = photoOnly ? "" : (info.title || "");
+        focusTitle.hidden = !focusTitle.textContent;
 
         /* Show the grid copy straight away, then swap in
            the sharper large copy once it has loaded. */
@@ -394,10 +613,12 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
         focusImage.dataset.key = key;
+        if (DETAIL_ZINES[key]) openZine(key);
+        else closeZine();
 
         focusOpen = true;
         detailPage.classList.add("focused");
-        typeText(info.text || "");
+        typeText(photoOnly ? "" : (info.text || ""));
         focusView.focus({ preventScroll: true });
         detailPage.scrollTop = 0;
         placeFocusInfo();
@@ -406,7 +627,8 @@ document.addEventListener("DOMContentLoaded", () => {
     function closeFocus() {
         if (!focusOpen) return;
         focusOpen = false;
-        detailPage.classList.remove("focused");
+        detailPage.classList.remove("focused", "photo-only");
+        closeZine();
         typeText("");
     }
 
@@ -513,11 +735,13 @@ document.addEventListener("DOMContentLoaded", () => {
     -------------------------------------------------- */
     let folderArtwork = null; /* artwork whose folders are showing */
     let folderOpen = false;   /* inside one of its folders */
+    let currentFolder = null; /* the folder that is open */
 
     function showFolders(artworkNumber) {
         loadToken += 1;
         folderArtwork = artworkNumber;
         folderOpen = false;
+        currentFolder = null;
         rightColumn.innerHTML = "";
         rightColumn.scrollTop = 0;
         rightColumn.classList.add("show-folders");
@@ -566,6 +790,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function openFolder(artworkNumber, folder) {
         folderOpen = true;
+        currentFolder = folder;
         rightColumn.classList.remove("show-folders");
         rightColumn.innerHTML = "";
         rightColumn.scrollTop = 0;
@@ -621,6 +846,7 @@ document.addEventListener("DOMContentLoaded", () => {
         rightColumn.classList.remove("show-folders");
         folderArtwork = null;
         folderOpen = false;
+        currentFolder = null;
 
         if (artworkNumber && DETAIL_FOLDERS[artworkNumber]) showFolders(artworkNumber);
         else if (artworkNumber) buildDetailGrid(artworkNumber);

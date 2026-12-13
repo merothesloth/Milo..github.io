@@ -2570,15 +2570,19 @@ body.is-loading #gallery {
 
 /* ======================================================
    SITE BACKGROUND IMAGE
-   images/site-background.jpg, shown behind both pages.
+   images/site-background.jpg, shown behind the home page
+   only. The detail pages are plain black.
    The fade is baked into the image: darker and middle
    parts at about 15% opacity, easing off so the brightest
    parts top out at 10%.
 ====================================================== */
-#galleryPage,
+#galleryPage {
+    background: #000 url("images/site-background.jpg?v=6") center / cover no-repeat !important;
+}
+
 #detailPage,
 #detailPage:has(.artboard img.enlarged) {
-    background: #000 url("images/site-background.jpg?v=6") center / cover no-repeat !important;
+    background: #000 !important;
 }
 
 /* Let the background show through the black parts of the
@@ -3277,5 +3281,203 @@ body.about-open #bottomAnimation {
 @media (max-width: 700px) {
     #detailPage .detail-folder {
         width: min(78vw, 320px);
+    }
+}
+
+
+/* Folders with photoOnly (Posters): the clicked image sits
+   alone in the middle of the screen, no title or text. */
+#detailPage.focused.photo-only #focusView {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    width: auto;
+    height: 100vh;
+    height: 100dvh;
+    padding: clamp(30px, 6vh, 70px) clamp(16px, 4vw, 60px);
+}
+
+#detailPage.focused.photo-only #focusImage {
+    width: auto;
+    max-width: 100%;
+    max-height: 100%;
+}
+
+#detailPage.focused.photo-only #focusInfo {
+    display: none !important;
+}
+
+
+/* ======================================================
+   FLIPBOOK ZINE
+   Set up in DETAIL_ZINES in script.js. Page turns run in
+   FLIP_FRAMES still frames (stop motion), with a slight
+   wobble, and the pages are a little pixelated while a
+   page turns (the small "-pixel" copies, drawn blocky).
+====================================================== */
+#detailPage .zine {
+    --zine-arrow-space: clamp(52px, 5vw, 80px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+}
+
+/* Small text arrows either side of the book. */
+#detailPage .zine-arrow {
+    flex: none;
+    width: var(--zine-arrow-space);
+    padding: 10px 0;
+    border: 0;
+    background: none;
+    color: #fff;
+    font-family: "argent-pixel-cf", monospace;
+    font-size: clamp(14px, 1.1vw, 18px);
+    letter-spacing: 0;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+#detailPage .zine-arrow:hover {
+    opacity: .7;
+}
+
+#detailPage .zine-arrow:disabled {
+    opacity: .25;
+    cursor: default;
+}
+
+#detailPage .zine[hidden],
+#detailPage #focusImage[hidden] {
+    display: none !important;
+}
+
+#detailPage .zine-book {
+    position: relative;
+    flex: none;
+    width: min(calc(100% - 2 * var(--zine-arrow-space)), calc((100vh - 120px) * 4 / 3));
+    aspect-ratio: 4 / 3;
+    perspective: 2600px;
+    cursor: pointer;
+    transition: transform var(--flip-time, 720ms) steps(var(--flip-frames, 7), end);
+}
+
+/* Closed: the cover (or back cover) sits in the middle. */
+#detailPage .zine-book.is-cover {
+    transform: translateX(-25%);
+}
+
+#detailPage .zine-book.is-back {
+    transform: translateX(25%);
+}
+
+#detailPage .zine-page,
+#detailPage .zine-face {
+    position: absolute;
+    top: 0;
+    width: 50%;
+    height: 100%;
+    margin: 0;
+    object-fit: cover;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+#detailPage .zine-left {
+    left: 0;
+}
+
+#detailPage .zine-right {
+    left: 50%;
+}
+
+#detailPage .zine-leaf {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 50%;
+    height: 100%;
+    z-index: 2;
+    transform-origin: left center;
+    transform-style: preserve-3d;
+}
+
+#detailPage .zine-leaf[hidden] {
+    display: none;
+}
+
+#detailPage .zine-face {
+    left: 0;
+    width: 100%;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+#detailPage .zine-back {
+    transform: rotateY(180deg);
+}
+
+#detailPage .zine-leaf.turn-forward {
+    animation: zine-turn-forward var(--flip-time, 720ms) steps(var(--flip-frames, 7), end) forwards;
+}
+
+#detailPage .zine-leaf.turn-back {
+    animation: zine-turn-back var(--flip-time, 720ms) steps(var(--flip-frames, 7), end) forwards;
+}
+
+@keyframes zine-turn-forward {
+    from { transform: rotateY(0deg); }
+    to   { transform: rotateY(-180deg); }
+}
+
+@keyframes zine-turn-back {
+    from { transform: rotateY(-180deg); }
+    to   { transform: rotateY(0deg); }
+}
+
+/* Stop-motion wobble: the whole book shifts a hair on
+   each frame of the turn. */
+#detailPage .zine-book.flipping {
+    animation: zine-wobble var(--flip-time, 720ms) steps(var(--flip-frames, 7), end);
+}
+
+@keyframes zine-wobble {
+    0%   { translate: 0 0;      rotate: 0deg; }
+    15%  { translate: 1px -1px; rotate: -.25deg; }
+    30%  { translate: -1px 1px; rotate: .2deg; }
+    45%  { translate: 1px 0;    rotate: -.15deg; }
+    60%  { translate: 0 1px;    rotate: .25deg; }
+    75%  { translate: -1px 0;   rotate: -.2deg; }
+    90%  { translate: 1px 1px;  rotate: .1deg; }
+    100% { translate: 0 0;      rotate: 0deg; }
+}
+
+#detailPage .zine-book.flipping img {
+    image-rendering: pixelated;
+}
+
+/* Phones: the arrows sit under the book, one each side. */
+@media (max-width: 700px) {
+    #detailPage .zine {
+        flex-wrap: wrap;
+    }
+
+    #detailPage .zine-book {
+        width: 100%;
+    }
+
+    #detailPage .zine-arrow {
+        order: 1;
+        width: 50%;
+        padding-top: 14px;
+    }
+
+    #detailPage .zine-prev {
+        text-align: left;
+    }
+
+    #detailPage .zine-next {
+        text-align: right;
     }
 }

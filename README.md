@@ -24,7 +24,7 @@ The looping animation at the bottom of the front page is `images/bottom-animatio
 - It fills the full width and is cropped top and bottom to fit, so keep the shape centred.
 - It runs behind the artworks (blurred where it passes behind them) and off the right and bottom edges. Size and position: `--bottom-animation-width`, `--bottom-animation-left` and `--bottom-animation-top` in `style.css`. Speed: `ANIMATION_SPEED` in `script.js`.
 - The curled end of the first render (mirrored and cropped) (`images/bottom-animation-left.mp4`) sits in the bottom left. Size and position: `--left-animation-width`, `--left-animation-left` and `--left-animation-bottom` in `style.css`.
-- Site background: `images/site-background.jpg`, faded into black: about 15% opacity in the darker parts, with the brightest parts capped at 10%.
+- Site background: `images/site-background.jpg`, faded into black: about 15% opacity in the darker parts, with the brightest parts capped at 10%. Home page only; the detail pages are plain black.
 
 ## Opening intro
 
@@ -59,8 +59,15 @@ Graphic Design opens on two folders, "Projects and Zines" and "Posters". Clickin
 - `name`: shown under the folder.
 - `logo`: your folder logo, e.g. `images/folders/posters.png`. A `.gif` works, and so does an `.mp4` or `.webm`, which loops muted. Left as `""`, the folder's first image is used as a stand-in cover.
 - `images`: the detail image numbers in that folder, in order.
+- `photoOnly: true` (set on Posters): clicking an image shows just the image, centred on the screen, with no title or description.
 
 Any other artwork can get folders the same way.
+
+## Flipbook zines
+
+In Graphic Design > Projects and Zines, clicking the Sewing cover opens the Sewing booklet as a book. Click the right page, the `--->` arrow or the right arrow key to turn forward, and the left page, the `<---` arrow or the left arrow key to go back. The pages underneath poke out very slightly at the outer edges. Each turn is shown in a few still frames like stop motion, with the pages slightly pixelated while they turn.
+
+Set up in `DETAIL_ZINES` in `script.js`. The pages are `images/zine/sewing-01.webp` to `sewing-12.webp`, each with a small `-pixel` copy that is shown while a page turns. `FLIP_TIME` sets how long a turn takes and `FLIP_FRAMES` how many still frames it is shown in.
 
 ## About me
 
