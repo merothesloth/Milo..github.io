@@ -3316,11 +3316,36 @@ body.about-open #bottomAnimation {
    page turns (the small "-pixel" copies, drawn blocky).
 ====================================================== */
 #detailPage .zine {
+    --zine-arrow-space: clamp(52px, 5vw, 80px);
     display: flex;
     align-items: center;
     justify-content: center;
     width: 100%;
     height: 100%;
+}
+
+/* Small text arrows either side of the book. */
+#detailPage .zine-arrow {
+    flex: none;
+    width: var(--zine-arrow-space);
+    padding: 10px 0;
+    border: 0;
+    background: none;
+    color: #fff;
+    font-family: "argent-pixel-cf", monospace;
+    font-size: clamp(14px, 1.1vw, 18px);
+    letter-spacing: 0;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+#detailPage .zine-arrow:hover {
+    opacity: .7;
+}
+
+#detailPage .zine-arrow:disabled {
+    opacity: .25;
+    cursor: default;
 }
 
 #detailPage .zine[hidden],
@@ -3330,7 +3355,8 @@ body.about-open #bottomAnimation {
 
 #detailPage .zine-book {
     position: relative;
-    width: min(100%, calc((100vh - 120px) * 4 / 3));
+    flex: none;
+    width: min(calc(100% - 2 * var(--zine-arrow-space)), calc((100vh - 120px) * 4 / 3));
     aspect-ratio: 4 / 3;
     perspective: 2600px;
     cursor: pointer;
@@ -3364,24 +3390,6 @@ body.about-open #bottomAnimation {
 
 #detailPage .zine-right {
     left: 50%;
-}
-
-/* Soft shadow down the spine when the book is open. */
-#detailPage .zine-book::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: calc(50% - 18px);
-    width: 36px;
-    background: linear-gradient(90deg, transparent, rgba(0, 0, 0, .28) 50%, transparent);
-    pointer-events: none;
-    z-index: 3;
-}
-
-#detailPage .zine-book.is-cover::after,
-#detailPage .zine-book.is-back::after {
-    opacity: 0;
 }
 
 #detailPage .zine-leaf {
@@ -3449,8 +3457,27 @@ body.about-open #bottomAnimation {
     image-rendering: pixelated;
 }
 
+/* Phones: the arrows sit under the book, one each side. */
 @media (max-width: 700px) {
+    #detailPage .zine {
+        flex-wrap: wrap;
+    }
+
     #detailPage .zine-book {
         width: 100%;
+    }
+
+    #detailPage .zine-arrow {
+        order: 1;
+        width: 50%;
+        padding-top: 14px;
+    }
+
+    #detailPage .zine-prev {
+        text-align: left;
+    }
+
+    #detailPage .zine-next {
+        text-align: right;
     }
 }

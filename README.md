@@ -65,7 +65,7 @@ Any other artwork can get folders the same way.
 
 ## Flipbook zines
 
-In Graphic Design > Projects and Zines, clicking the Sewing cover opens the Sewing booklet as a book. Click the right page (or press the right arrow) to turn forward and the left page (or left arrow) to go back. Each turn is shown in a few still frames like stop motion, with the pages slightly pixelated while they turn.
+In Graphic Design > Projects and Zines, clicking the Sewing cover opens the Sewing booklet as a book. Click the right page, the `--->` arrow or the right arrow key to turn forward, and the left page, the `<---` arrow or the left arrow key to go back. The pages underneath poke out very slightly at the outer edges. Each turn is shown in a few still frames like stop motion, with the pages slightly pixelated while they turn.
 
 Set up in `DETAIL_ZINES` in `script.js`. The pages are `images/zine/sewing-01.webp` to `sewing-12.webp`, each with a small `-pixel` copy that is shown while a page turns. `FLIP_TIME` sets how long a turn takes and `FLIP_FRAMES` how many still frames it is shown in.
 

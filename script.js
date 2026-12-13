@@ -314,7 +314,23 @@ document.addEventListener("DOMContentLoaded", () => {
     const zineBack = makePage("zine-face zine-back");
     zineLeaf.append(zineFront, zineBack);
     zineBook.append(zineLeft, zineRight, zineLeaf);
-    zine.appendChild(zineBook);
+    const makeArrow = (text, label, direction) => {
+        const arrow = document.createElement("button");
+        arrow.type = "button";
+        arrow.className = "zine-arrow";
+        arrow.textContent = text;
+        arrow.setAttribute("aria-label", label);
+        arrow.addEventListener("click", event => {
+            event.stopPropagation();
+            flipZine(direction);
+        });
+        return arrow;
+    };
+    const zinePrev = makeArrow("<---", "Previous page", -1);
+    const zineNext = makeArrow("--->", "Next page", 1);
+    zinePrev.classList.add("zine-prev");
+    zineNext.classList.add("zine-next");
+    zine.append(zinePrev, zineBook, zineNext);
     focusView.appendChild(zine);
 
     let zineInfo = null;
@@ -356,12 +372,28 @@ document.addEventListener("DOMContentLoaded", () => {
         zineBook.classList.toggle("is-cover", spread === 0);
         zineBook.classList.toggle("is-back", spread === zineLastSpread() && !right);
     };
+    /* The pages underneath poke out very slightly at the
+       outer edges: one thin edge for every two sheets left
+       on that side, at most 3px. */
+    const ZINE_EDGE_COLOURS = ["#d8d3c9", "#8e8a81"];
+    const zineEdges = (img, sheets, direction) => {
+        const layers = Math.min(3, Math.ceil(sheets / 2));
+        const shadows = [];
+        for (let k = 1; k <= layers; k += 1) {
+            shadows.push(`${direction * k}px ${k}px 0 0 ${ZINE_EDGE_COLOURS[(k - 1) % 2]}`);
+        }
+        img.style.boxShadow = shadows.join(", ") || "none";
+    };
     const zineShowSpread = () => {
         const [left, right] = zinePagesOf(zineSpread);
         setPage(zineLeft, left, false);
         setPage(zineRight, right, false);
+        zineEdges(zineLeft, left ? zineSpread - 1 : 0, -1);
+        zineEdges(zineRight, right ? zineLastSpread() - zineSpread - 1 : 0, 1);
         zineLeaf.hidden = true;
         zineSetPosition(zineSpread);
+        zinePrev.disabled = zineSpread === 0;
+        zineNext.disabled = zineSpread === zineLastSpread();
     };
 
     function openZine(key) {
