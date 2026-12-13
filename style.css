@@ -3012,8 +3012,27 @@ body:has(#detailPage.focused) #intro {
     pointer-events: none;
 }
 
-#collab #aboutPanel[hidden] {
-    display: none;
+/* Opening: fades in slowly, over one play of the
+   bottom-right animation (--about-speed is set in
+   script.js, about 7 seconds). Closing: quick fade out. */
+#collab #aboutPanel {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .8s ease, visibility 0s linear .8s;
+}
+
+#collab #aboutPanel.open {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity var(--about-speed, 7.1s) ease, visibility 0s;
+}
+
+/* The four artworks and their names fade out while
+   About me is open. */
+body.about-open #gallery {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--about-speed, 7.1s) ease;
 }
 
 #aboutPanel .about-card {

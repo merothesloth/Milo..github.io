@@ -969,7 +969,7 @@ document.addEventListener("DOMContentLoaded", () => {
             /* The name stretches to the width of the paragraph,
                as in the design. */
             fitAboutName = () => {
-                if (aboutPanel.hidden) return;
+                if (!aboutPanel.classList.contains("open")) return;
                 /* Start the card just below the logo and menu. */
                 const headerBottom = Math.max(
                     logo ? logo.getBoundingClientRect().top + logo.getBoundingClientRect().height * 805 / 1080 : 0,
@@ -989,23 +989,50 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         /* One dropdown open at a time. */
         const menus = [[aboutToggle, aboutPanel], [collabToggle, collabMenu]].filter(([t, m]) => t && m);
+        /* About me fades in over one play of the bottom-right
+           animation (its length at ANIMATION_SPEED), while the
+           artworks on the home page fade out. */
+        const rightAnimation = document.querySelector("#bottomAnimation .animation-right");
+        const setAboutSpeed = () => {
+            const length = rightAnimation && rightAnimation.duration;
+            if (length && isFinite(length)) {
+                document.documentElement.style.setProperty("--about-speed", (length / ANIMATION_SPEED) + "s");
+            }
+        };
+        setAboutSpeed();
+        if (rightAnimation) rightAnimation.addEventListener("loadedmetadata", setAboutSpeed);
+
+        const isOpen = menu => menu === aboutPanel ? menu.classList.contains("open") : !menu.hidden;
         const setMenu = (toggle, open) => {
             menus.forEach(([t, m]) => {
                 const isThis = t === toggle && open;
                 t.setAttribute("aria-expanded", String(isThis));
-                m.hidden = !isThis;
+                if (m === aboutPanel) {
+                    m.classList.toggle("open", isThis);
+                    m.setAttribute("aria-hidden", String(!isThis));
+                    document.body.classList.toggle("about-open", isThis);
+                } else {
+                    m.hidden = !isThis;
+                }
             });
             fitAboutName();
         };
         menus.forEach(([toggle, menu]) => {
             toggle.addEventListener("click", event => {
                 event.stopPropagation();
-                setMenu(toggle, menu.hidden);
+                setMenu(toggle, !isOpen(menu));
             });
         });
         document.addEventListener("click", event => {
-            if (!collab.contains(event.target)) setMenu(null, false);
-        });
+            if (collab.contains(event.target)) return;
+            /* A click outside About me only closes it, so it does
+               not also open whatever is underneath. */
+            if (aboutPanel && aboutPanel.classList.contains("open")) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            setMenu(null, false);
+        }, true);
         document.addEventListener("keydown", event => {
             if (event.key === "Escape") setMenu(null, false);
         });
