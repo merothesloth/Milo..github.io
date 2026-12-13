@@ -69,6 +69,14 @@ const DETAIL_INFO = {
 const ANIMATION_SPEED = 0.7;
 
 /* ======================================================
+   EDIT HERE: ABOUT ME FADE
+   How long About me takes to fade in and out, in seconds.
+   The logo, Collaborators and the four artworks fade out
+   at the same speed.
+====================================================== */
+const ABOUT_FADE = 0.8;
+
+/* ======================================================
    EDIT HERE: COLLABORATORS (top-right dropdown)
    One line per link, for example:
    { name: "Friend Name", url: "https://their-site.com" },
@@ -965,6 +973,9 @@ document.addEventListener("DOMContentLoaded", () => {
             body.append(name, text, links);
             card.append(drawing, body);
             aboutPanel.appendChild(card);
+            /* Sit under the bottom animations, over the artworks. */
+            const galleryPageForAbout = document.querySelector("#galleryPage");
+            if (galleryPageForAbout) galleryPageForAbout.appendChild(aboutPanel);
 
             /* The name stretches to the width of the paragraph,
                as in the design. */
@@ -989,18 +1000,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         /* One dropdown open at a time. */
         const menus = [[aboutToggle, aboutPanel], [collabToggle, collabMenu]].filter(([t, m]) => t && m);
-        /* About me fades in over one play of the bottom-right
-           animation (its length at ANIMATION_SPEED), while the
-           artworks on the home page fade out. */
-        const rightAnimation = document.querySelector("#bottomAnimation .animation-right");
-        const setAboutSpeed = () => {
-            const length = rightAnimation && rightAnimation.duration;
-            if (length && isFinite(length)) {
-                document.documentElement.style.setProperty("--about-speed", (length / ANIMATION_SPEED) + "s");
-            }
-        };
-        setAboutSpeed();
-        if (rightAnimation) rightAnimation.addEventListener("loadedmetadata", setAboutSpeed);
+        document.documentElement.style.setProperty("--about-fade", ABOUT_FADE + "s");
 
         const isOpen = menu => menu === aboutPanel ? menu.classList.contains("open") : !menu.hidden;
         const setMenu = (toggle, open) => {
@@ -1025,6 +1025,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
         document.addEventListener("click", event => {
             if (collab.contains(event.target)) return;
+            if (aboutPanel && aboutPanel.querySelector(".about-card").contains(event.target)) return;
             /* A click outside About me only closes it, so it does
                not also open whatever is underneath. */
             if (aboutPanel && aboutPanel.classList.contains("open")) {
@@ -1158,8 +1159,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (sigil && galleryPageEl) {
         galleryPageEl.addEventListener("click", event => {
-            if (artworkOpen || dragMoved) return;
-            if (event.target.closest(".artPiece, #intro, #collab, a, button")) return;
+            if (artworkOpen || dragMoved || document.body.classList.contains("about-open")) return;
+            if (event.target.closest(".artPiece, #intro, #collab, #aboutPanel, a, button")) return;
             if (onChrome(event.clientX, event.clientY)) openSigil();
         });
         let hoverFrame = null;
@@ -1167,7 +1168,8 @@ document.addEventListener("DOMContentLoaded", () => {
             if (hoverFrame) return;
             hoverFrame = requestAnimationFrame(() => {
                 hoverFrame = null;
-                const overPiece = event.target.closest && event.target.closest(".artPiece, #intro, #collab");
+                const overPiece = document.body.classList.contains("about-open") ||
+                    (event.target.closest && event.target.closest(".artPiece, #intro, #collab"));
                 galleryPageEl.classList.toggle("over-sigil", !overPiece && onChrome(event.clientX, event.clientY));
             });
         });
