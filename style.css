@@ -2999,40 +2999,62 @@ body:has(#detailPage.focused) #intro {
    the right, on a see-through black card.
 ====================================================== */
 
-#collab #aboutPanel {
+/* The black tint covers the whole page; the bottom-left
+   and bottom-right animations stay on top of it. (The
+   panel is moved into #galleryPage by script.js so it
+   can sit underneath them.) */
+#galleryPage #aboutPanel {
     position: fixed;
     inset: 0;
     top: 0;
     right: 0;
-    z-index: 50;
+    z-index: 0;
     display: flex;
     align-items: center;
     justify-content: center;
+    margin: 0;
     padding: var(--about-top, 110px) 16px 16px;
-    pointer-events: none;
-}
-
-/* Opening: fades in slowly, over one play of the
-   bottom-right animation (--about-speed is set in
-   script.js, about 7 seconds). Closing: quick fade out. */
-#collab #aboutPanel {
+    background: rgba(0, 0, 0, .88);
     opacity: 0;
     visibility: hidden;
-    transition: opacity .8s ease, visibility 0s linear .8s;
+    transition: opacity var(--about-fade, .8s) ease, visibility 0s linear var(--about-fade, .8s);
 }
 
-#collab #aboutPanel.open {
+#galleryPage #aboutPanel.open {
     opacity: 1;
     visibility: visible;
-    transition: opacity var(--about-speed, 7.1s) ease, visibility 0s;
+    transition: opacity var(--about-fade, .8s) ease, visibility 0s;
 }
 
-/* The four artworks and their names fade out while
-   About me is open. */
-body.about-open #gallery {
+/* While About me is open, the four artworks and their
+   names, the logo, and Collaborators fade out. Speed is
+   ABOUT_FADE in script.js. */
+body.about-open #gallery,
+body.about-open #blurPatches,
+body.about-open #intro,
+body.about-open #collabToggle {
     opacity: 0;
     pointer-events: none;
-    transition: opacity var(--about-speed, 7.1s) ease;
+    transition: opacity var(--about-fade, .8s) ease;
+}
+
+/* The bottom-right animation slides down and to the
+   right so it doesn't cover the About me text (how far is
+   worked out in script.js). */
+#bottomAnimation .animation-right {
+    transform: translate(var(--about-chrome-x, 0px), var(--about-chrome-y, 0px));
+    transition: transform var(--about-fade, .8s) ease;
+}
+
+/* The bottom animations stay visible on top, but clicks
+   go through them to the About me links. */
+body.about-open #bottomAnimation {
+    pointer-events: none;
+}
+
+#collabToggle,
+#blurPatches {
+    transition: opacity var(--about-fade, .8s) ease;
 }
 
 #aboutPanel .about-card {
@@ -3041,7 +3063,6 @@ body.about-open #gallery {
     width: min(1350px, 92vw, calc((100vh - var(--about-top, 110px) - 16px) * 1350 / 877));
     aspect-ratio: 1350 / 877;
     overflow: hidden;
-    background: rgba(0, 0, 0, .88);
     pointer-events: auto;
     text-align: left;
 }

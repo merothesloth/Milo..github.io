@@ -55,7 +55,7 @@ When a detail image is clicked, the logo hides and its title (`title` in `DETAIL
 
 ## About me
 
-Clicking "About me" opens a card laid out like the About me design: the drawing (`images/about-drawing.webp`) on the left, and the name, paragraph and links on the right. It fades in slowly, over one play of the bottom-right animation (about 7 seconds), while the four artworks and their names fade out. Click outside it or press Escape to close it; that click only closes it. On phones the drawing sits above the words.
+Clicking "About me" opens a card laid out like the About me design: the drawing (`images/about-drawing.webp`) on the left, and the name, paragraph and links on the right. It fades in (`ABOUT_FADE` in `script.js`, 0.8 seconds) while the logo, Collaborators and the four artworks with their names fade out. Its black tint covers the whole page, with the bottom-left and bottom-right animations on top. The bottom-right animation slides down and to the right at the same speed, just far enough that it doesn't cover any of the text. Click outside it or press Escape to close it; that click only closes it. On phones the drawing sits above the words.
 
 Edit `ABOUT_ME` in `script.js`:
 - `name`: the heading. Words listed in `greyWords` show in light grey.
