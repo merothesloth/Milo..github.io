@@ -3517,7 +3517,7 @@ body.about-open #bottomAnimation {
 #detailPage .scroll-title {
     flex: none;
     max-width: 100%;
-    margin: 0 0 2.2vh;
+    margin: 0 0 1.4vh;
     color: #fff;
     font-family: "pf-expo", sans-serif;
     font-weight: 700;
@@ -3556,7 +3556,7 @@ body.about-open #bottomAnimation {
 #detailPage .scroll-description {
     flex: none;
     max-width: min(62ch, 100%);
-    margin: 2vh 0 0;
+    margin: 0 0 2.4vh;
     color: #fff;
     font-family: "argent-pixel-cf", sans-serif;
     font-size: clamp(13px, .95vw, 16px);

@@ -52,9 +52,9 @@ const FLIP_FRAMES = 7;
    images: the detail image numbers (as in DETAIL_IMAGES),
            in the order they should appear.
    scroll: true = the folder is one long page you scroll
-           down: one screen per piece, its title on top, the
-           piece as large as fits, and its text (small)
-           underneath. Pieces in it don't open when clicked
+           down: one screen per piece, its title on top, its
+           text (small) under the title, then the piece as
+           large as fits. Pieces in it don't open when clicked
            (a zine still flips).
    photoOnly: true = clicking an image in this folder shows
            just the image, centred on the screen, with no
@@ -828,8 +828,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     /* A folder you scroll through: one section per piece,
-       its title on top, the piece as large as fits, and a
-       small description underneath. Nothing opens on click. */
+       its title on top with a small description under it,
+       then the piece as large as fits. Nothing opens on click. */
     function buildScrollFolder(artworkNumber, folder) {
         loadToken += 1;
         rightColumn.classList.add("scroll-folder");
@@ -874,7 +874,7 @@ document.addEventListener("DOMContentLoaded", () => {
             text.className = "scroll-description";
             text.textContent = info.text || "";
 
-            section.append(title, work, text);
+            section.append(title, text, work);
             rightColumn.appendChild(section);
         });
 
