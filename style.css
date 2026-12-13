@@ -3481,3 +3481,155 @@ body.about-open #bottomAnimation {
         text-align: right;
     }
 }
+
+
+/* ======================================================
+   SCROLLING FOLDER (scroll: true in DETAIL_FOLDERS)
+   Fills the right-hand side, one screen per piece: its
+   title on top, the piece as large as fits, and a small
+   description underneath.
+====================================================== */
+#detailPage #rightColumn.scroll-folder {
+    --scroll-arrows: 40px;
+    display: block !important;
+    height: 100vh !important;
+    max-height: 100vh !important;
+    margin-top: calc(-1 * var(--scroll-folder-top, 0px)) !important;
+    padding: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none !important;
+}
+
+#detailPage .scroll-piece {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100vh;
+    padding: 5vh 0 4vh;
+    scroll-snap-align: start;
+    box-sizing: border-box;
+}
+
+#detailPage .scroll-title {
+    flex: none;
+    max-width: 100%;
+    margin: 0 0 1.4vh;
+    color: #fff;
+    font-family: "pf-expo", sans-serif;
+    font-weight: 700;
+    font-size: clamp(30px, 3.2vw, 60px);
+    line-height: 1;
+    text-align: center;
+}
+
+#detailPage .scroll-title:empty,
+#detailPage .scroll-description:empty {
+    display: none;
+}
+
+/* The piece takes all the room left between the title
+   and the description. */
+#detailPage .scroll-work {
+    position: relative;
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 0;
+    container-type: size;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#detailPage .scroll-work > img {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    cursor: default;
+    user-select: none;
+}
+
+#detailPage .scroll-description {
+    flex: none;
+    max-width: min(62ch, 100%);
+    margin: 0 0 2.4vh;
+    color: #fff;
+    font-family: "argent-pixel-cf", sans-serif;
+    font-size: clamp(13px, .95vw, 16px);
+    line-height: 1.55;
+    text-align: center;
+    white-space: pre-wrap;
+}
+
+/* The zine: as big as fits, arrows underneath it. */
+#detailPage .scroll-folder .zine {
+    --zine-width: min(100cqw, calc((100cqh - var(--scroll-arrows)) * 4 / 3));
+    flex-wrap: wrap;
+    align-content: center;
+    width: var(--zine-width);
+    height: auto;
+}
+
+#detailPage .scroll-folder .zine-book {
+    width: var(--zine-width);
+}
+
+#detailPage .scroll-folder .zine-arrow {
+    order: 1;
+    width: calc(var(--zine-width) / 2);
+    height: var(--scroll-arrows);
+    padding: 10px 0 0;
+}
+
+#detailPage .scroll-folder .zine-prev {
+    text-align: left;
+}
+
+#detailPage .scroll-folder .zine-next {
+    text-align: right;
+}
+
+#detailPage #rightColumn .scroll-back {
+    position: absolute;
+    top: 1.4vh;
+    right: 0;
+    z-index: 5;
+}
+
+/* Phones: pieces stack down the page. */
+@media (max-width: 700px) {
+    #detailPage #rightColumn.scroll-folder {
+        height: auto !important;
+        max-height: none !important;
+        margin-top: 0 !important;
+        overflow: visible !important;
+        scroll-snap-type: none;
+    }
+
+    #detailPage .scroll-piece {
+        height: auto;
+        padding: 4vh 0;
+    }
+
+    #detailPage .scroll-work {
+        container-type: inline-size;
+    }
+
+    #detailPage #rightColumn .scroll-back {
+        position: static;
+        align-self: flex-start;
+        margin-bottom: 12px;
+    }
+
+    #detailPage .scroll-piece:first-child {
+        padding-top: 0;
+    }
+
+    #detailPage .scroll-folder .zine {
+        --zine-width: 100cqw;
+    }
+}
