@@ -1002,6 +1002,45 @@ document.addEventListener("DOMContentLoaded", () => {
         const menus = [[aboutToggle, aboutPanel], [collabToggle, collabMenu]].filter(([t, m]) => t && m);
         document.documentElement.style.setProperty("--about-fade", ABOUT_FADE + "s");
 
+        /* While About me is open, the bottom-right animation
+           slides down and to the right, just far enough that the
+           chrome doesn't cover any of the text.
+           CHROME_TOP_EDGE: where the top of the chrome is in each
+           of 40 columns across the video, as a fraction of its
+           height, taken from every frame of bottom-animation.mp4. */
+        const CHROME_TOP_EDGE = [0.549, 0.519, 0.488, 0.438, 0.383, 0.333, 0.278, 0.235, 0.191, 0.154, 0.117, 0.086, 0.062, 0.043, 0.025, 0.012, 0.006, 0, 0, 0, 0.006, 0.019, 0.031, 0.043, 0.068, 0.086, 0.111, 0.136, 0.123, 0.111, 0.105, 0.099, 0.093, 0.086, 0.08, 0.08, 0.08, 0.08, 0.086, 0.093];
+        const CHROME_GAP = 14; /* space kept between chrome and text, px */
+        const bottomAnimationEl = document.querySelector("#bottomAnimation");
+        const chromeRight = document.querySelector("#bottomAnimation .animation-right");
+        let chromeShift = { x: 0, y: 0 };
+        const moveChromeForAbout = open => {
+            if (!bottomAnimationEl || !chromeRight) return;
+            let shift = { x: 0, y: 0 };
+            if (open && aboutPanel) {
+                const box = chromeRight.getBoundingClientRect();
+                const v = { left: box.left - chromeShift.x, top: box.top - chromeShift.y, width: box.width, height: box.height };
+                const card = aboutPanel.querySelector(".about-card").getBoundingClientRect();
+                const words = Array.from(aboutPanel.querySelectorAll(".about-name, .about-text p, .about-links a"))
+                    .map(el => el.getBoundingClientRect())
+                    .filter(r => r.width && r.bottom > card.top && r.top < card.bottom);
+                const columnWidth = v.width / CHROME_TOP_EDGE.length;
+                const clear = (dx, dy) => words.every(r => CHROME_TOP_EDGE.every((edge, i) => {
+                    const left = v.left + dx + i * columnWidth;
+                    if (left + columnWidth < r.left - CHROME_GAP || left > r.right + CHROME_GAP) return true;
+                    return v.top + dy + edge * v.height >= Math.min(r.bottom, card.bottom) + CHROME_GAP;
+                }));
+                for (let dy = 0; dy <= window.innerHeight; dy += 4) {
+                    if (clear(dy * 0.6, dy)) { shift = { x: dy * 0.6, y: dy }; break; }
+                }
+            }
+            chromeShift = shift;
+            bottomAnimationEl.style.setProperty("--about-chrome-x", shift.x + "px");
+            bottomAnimationEl.style.setProperty("--about-chrome-y", shift.y + "px");
+        };
+        window.addEventListener("resize", () => {
+            if (aboutPanel && aboutPanel.classList.contains("open")) moveChromeForAbout(true);
+        });
+
         const isOpen = menu => menu === aboutPanel ? menu.classList.contains("open") : !menu.hidden;
         const setMenu = (toggle, open) => {
             menus.forEach(([t, m]) => {
@@ -1016,6 +1055,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
             });
             fitAboutName();
+            moveChromeForAbout(Boolean(aboutPanel && aboutPanel.classList.contains("open")));
         };
         menus.forEach(([toggle, menu]) => {
             toggle.addEventListener("click", event => {

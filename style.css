@@ -3038,6 +3038,14 @@ body.about-open #collabToggle {
     transition: opacity var(--about-fade, .8s) ease;
 }
 
+/* The bottom-right animation slides down and to the
+   right so it doesn't cover the About me text (how far is
+   worked out in script.js). */
+#bottomAnimation .animation-right {
+    transform: translate(var(--about-chrome-x, 0px), var(--about-chrome-y, 0px));
+    transition: transform var(--about-fade, .8s) ease;
+}
+
 /* The bottom animations stay visible on top, but clicks
    go through them to the About me links. */
 body.about-open #bottomAnimation {
