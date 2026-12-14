@@ -19,7 +19,7 @@ See `README.md` for how each feature works and which settings control it.
 
 ## Waiting on the owner
 
-- Titles and descriptions for every Graphic Design piece (`2-…` in `DETAIL_INFO`) and every Sculpture piece (`3-…`). They're still the placeholder "Title".
+- Titles and descriptions for the other Graphic Design pieces (`2-…` in `DETAIL_INFO`) and every Sculpture piece (`3-…`). They're still the placeholder "Title". Projects and Zines has its titles; Smalls Jazz Club Promotion (2-29) and Paranoid CD (2-8) still have no description.
 - Whether the posters should have descriptions at all. Right now Posters shows the image only.
 - Whether files 11 and 22 belong in Posters. They were put there provisionally.
 - Link addresses for Email, Instagram and Resume in `ABOUT_ME`. They're empty now, so they show but can't be clicked.

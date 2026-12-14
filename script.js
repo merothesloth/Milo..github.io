@@ -87,7 +87,7 @@ const DETAIL_INFO = {
 
     "2-1":  { title: "Title", text: "" },
     "2-4":  { title: "Title", text: "" },
-    "2-8":  { title: "Title", text: "" },
+    "2-8":  { title: "Paranoid CD", text: "" },
     "2-9":  { title: "Title", text: "" },
     "2-10": { title: "Title", text: "" },
     "2-11": { title: "Title", text: "" },
@@ -96,8 +96,8 @@ const DETAIL_INFO = {
     "2-17": { title: "Title", text: "" },
     "2-19": { title: "Title", text: "" },
     "2-22": { title: "Title", text: "" },
-    "2-27": { title: "Title", text: "" },
-    "2-29": { title: "Title", text: "" },
+    "2-27": { title: "Sewing Zine", text: "One year of sewing progress, outlining some of my favorite projects that highlight who I am as a designer." },
+    "2-29": { title: "Smalls Jazz Club Promotion", text: "" },
     "2-30": { title: "Title", text: "" },
     "2-31": { title: "Title", text: "" },
     "2-33": { title: "Title", text: "" },
@@ -142,7 +142,7 @@ const ABOUT_FADE = 0.8;
 const ABOUT_ME = {
     name: "Milo Szenher Raimes",
     greyWords: ["Szenher"],
-    text: `New York-based with backgrounds in graphic design, sculpture, and textiles. Practice combines playful design with dark grunge aesthetics, branching into abstract and imaginary concepts. Combining this with an ongoing interest in 3D rendering, VFX, and printmaking, projects are ever-evolving and take many turns away from other traditional physical / digital media.`,
+    text: `New York-based with backgrounds in graphic design, sculpture, and textiles. Practice combines playful design with dark grunge aesthetics, branching into abstract and imaginary concepts. Combining this with an ongoing interest in 3D rendering, VFX, and printmaking, projects are ever-evolving and take many turns away from other traditional physical/digital media.`,
     links: [
         { label: "Email", href: "" },
         { label: "Instagram", href: "" },

@@ -72,7 +72,7 @@ Set up in `DETAIL_ZINES` in `script.js`. The pages are `images/zine/sewing-01.we
 
 ## About me
 
-Clicking "About me" opens a card laid out like the About me design: the drawing (`images/about-drawing.webp`) on the left, and the name, paragraph and links on the right. It fades in (`ABOUT_FADE` in `script.js`, 0.8 seconds) while the logo, Collaborators and the four artworks with their names fade out. Its black tint covers the whole page, with the bottom-left and bottom-right animations on top. The bottom-right animation slides down and to the right at the same speed, just far enough that it doesn't cover any of the text. Click outside it or press Escape to close it; that click only closes it. On phones the drawing sits above the words.
+Clicking "About me" opens a card laid out like the About me design: the drawing (`images/about-drawing.webp`, light lines on a see-through background, shown 10% bigger than in the design) on the left, and the name, paragraph and links on the right. It fades in (`ABOUT_FADE` in `script.js`, 0.8 seconds) while the logo, Collaborators and the four artworks with their names fade out. Its dark grey tint (the same grey as the design) covers the whole page, with the bottom-left and bottom-right animations on top. The bottom-right animation slides down and to the right at the same speed, just far enough that it doesn't cover any of the text. Click outside it or press Escape to close it; that click only closes it. On phones the drawing sits above the words.
 
 Edit `ABOUT_ME` in `script.js`:
 - `name`: the heading. Words listed in `greyWords` show in light grey.

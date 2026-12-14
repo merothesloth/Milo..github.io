@@ -2998,9 +2998,10 @@ body:has(#detailPage.focused) #intro {
 
 /* ======================================================
    ABOUT ME CARD
-   Laid out from the About me design (1350 x 877):
+   Laid out from the About me design (1416 x 920):
    drawing on the left, name, paragraph and links on
-   the right, on a see-through black card.
+   the right, on a see-through dark grey tint (#1f1f1f
+   at 88%, as in the design).
 ====================================================== */
 
 /* The black tint covers the whole page; the bottom-left
@@ -3018,7 +3019,7 @@ body:has(#detailPage.focused) #intro {
     justify-content: center;
     margin: 0;
     padding: var(--about-top, 110px) 16px 16px;
-    background: rgba(0, 0, 0, .88);
+    background: rgba(31, 31, 31, .88);
     opacity: 0;
     visibility: hidden;
     transition: opacity var(--about-fade, .8s) ease, visibility 0s linear var(--about-fade, .8s);
@@ -3064,21 +3065,26 @@ body.about-open #bottomAnimation {
 #aboutPanel .about-card {
     position: relative;
     container-type: inline-size;
-    width: min(1350px, 92vw, calc((100vh - var(--about-top, 110px) - 16px) * 1350 / 877));
-    aspect-ratio: 1350 / 877;
+    width: min(1350px, 92vw, calc((100vh - var(--about-top, 110px) - 16px) * 1416 / 920));
+    aspect-ratio: 1416 / 920;
     overflow: hidden;
     pointer-events: auto;
     text-align: left;
 }
 
+/* The drawing sits where it does in the design, then is
+   made 10% bigger (the scale(1.1) below), growing right
+   and down from its top-left corner. */
 #aboutPanel .about-drawing {
     position: absolute;
-    left: .22%;
-    top: 0;
-    width: 47.7%;
-    height: 100%;
+    left: 4.87%;
+    top: 4.67%;
+    width: 44.85%;
+    height: 95.33%;
     object-fit: contain;
     object-position: left top;
+    transform: scale(1.1);
+    transform-origin: left top;
     pointer-events: none;
 }
 
@@ -3159,9 +3165,10 @@ body.about-open #bottomAnimation {
         position: relative;
         display: block;
         width: auto;
-        height: 36vh;
+        height: 39.6vh; /* 36vh, made 10% bigger */
         margin: 0 auto;
         object-position: center top;
+        transform: none;
     }
 
     #aboutPanel .about-body {
