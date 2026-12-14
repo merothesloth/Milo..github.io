@@ -142,7 +142,7 @@ const ABOUT_FADE = 0.8;
 const ABOUT_ME = {
     name: "Milo Szenher Raimes",
     greyWords: ["Szenher"],
-    text: `New York-based with backgrounds in graphic design, sculpture, and textiles. Practice combines playful design with dark grunge aesthetics, branching into abstract and imaginary concepts. Combining this with an ongoing interest in 3D rendering, VFX, and printmaking, projects are ever-evolving and take many turns away from other traditional physical / digital media.`,
+    text: `New York-based with backgrounds in graphic design, sculpture, and textiles. Practice combines playful design with dark grunge aesthetics, branching into abstract and imaginary concepts. Combining this with an ongoing interest in 3D rendering, VFX, and printmaking, projects are ever-evolving and take many turns away from other traditional physical/digital media.`,
     links: [
         { label: "Email", href: "" },
         { label: "Instagram", href: "" },
