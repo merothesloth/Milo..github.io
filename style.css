@@ -2371,23 +2371,39 @@ body.is-loading #gallery {
    text stays readable. Clicks pass straight through it.
    Video: images/bottom-animation.mp4
 
-   Adjust:
-   --bottom-animation-width  how big it is (90vw = 90% of
-                             the screen width)
+   Both corner animations are laid out as they look on a
+   full-screen Mac (1440 x 900), then scaled with the
+   screen's width, so every device shows the same part of
+   them, cut off at the same place (on wide monitors they
+   follow the height instead). All numbers are in pixels on
+   that 1440 x 900 Mac screen.
+
+   Right animation:
+   --bottom-animation-width  how wide it is (1296 = 90% of
+                             the screen)
    --bottom-animation-left   where its left edge starts
-                             (50vw = middle of the screen)
-   --bottom-animation-top    where its top edge starts
-                             (55vh = just over halfway down)
+                             (720 = middle of the screen)
+   --bottom-animation-up     how much of it shows above the
+                             bottom edge (405)
 ====================================================== */
 
 #bottomAnimation {
-    --bottom-animation-width: 90vw;
-    --bottom-animation-left: 50vw;
-    --bottom-animation-top: 55vh;
+    /* One pixel on the 1440 x 900 Mac screen. Sizes follow
+       the screen's width, except on screens wider in shape
+       than the Mac (wide monitors), where they follow its
+       height so the animations sit as high as on the Mac.
+       --mac-x is for left/right positions only (always
+       follows the width). */
+    --mac-px: min(100vw / 1440, 100vh / 900);
+    --mac-x: calc(100vw / 1440);
 
-    --left-animation-width: 28vw;
-    --left-animation-left: 0vw;
-    --left-animation-bottom: calc(-20vh - 25px);
+    --bottom-animation-width: 1296;
+    --bottom-animation-left: 720;
+    --bottom-animation-up: 405;
+
+    --left-animation-width: 403;
+    --left-animation-left: 0;
+    --left-animation-bottom: -205;
 
     position: absolute;
     inset: 0;
@@ -2404,32 +2420,23 @@ body.is-loading #gallery {
 }
 
 #bottomAnimation .animation-right {
-    top: var(--bottom-animation-top);
-    left: var(--bottom-animation-left);
-    width: var(--bottom-animation-width);
+    top: calc(100% - var(--bottom-animation-up) * var(--mac-px));
+    left: calc(var(--bottom-animation-left) * var(--mac-x));
+    width: calc(var(--bottom-animation-width) * var(--mac-px));
 }
 
 /* Bottom-left animation: the curled end of the first render
    (already mirrored and cropped in the video file).
-   --left-animation-width   size (40vw = 40% of screen width)
+   Same Mac-screen pixels as above:
+   --left-animation-width   how wide it is (403)
    --left-animation-left    left edge (negative = off screen)
    --left-animation-bottom  bottom edge (negative = off screen) */
 #bottomAnimation .animation-left {
-    left: var(--left-animation-left);
-    bottom: var(--left-animation-bottom);
-    width: var(--left-animation-width);
+    left: calc(var(--left-animation-left) * var(--mac-x));
+    bottom: calc(var(--left-animation-bottom) * var(--mac-px));
+    width: calc(var(--left-animation-width) * var(--mac-px));
 }
 
-@media (max-width: 768px) {
-    #bottomAnimation {
-        --bottom-animation-width: 150vw;
-        --bottom-animation-left: 30vw;
-        --bottom-animation-top: 62vh;
-        --left-animation-width: 55vw;
-        --left-animation-left: 0vw;
-        --left-animation-bottom: calc(-3vh - 25px);
-    }
-}
 
 /* Artworks sit above the animation, blur and vignette. */
 #gallery {
