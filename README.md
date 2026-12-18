@@ -22,8 +22,9 @@ The looping animation at the bottom of the front page is `images/bottom-animatio
 - To replace it, upload a new MP4 with the same name. H.264, no sound, ideally under 5 MB.
 - Make the last frame lead straight into the first so the loop has no jump.
 - It fills the full width and is cropped top and bottom to fit, so keep the shape centred.
-- It runs behind the artworks (blurred where it passes behind them) and off the right and bottom edges. Size and position: `--bottom-animation-width`, `--bottom-animation-left` and `--bottom-animation-top` in `style.css`. Speed: `ANIMATION_SPEED` in `script.js`.
+- It runs behind the artworks (blurred where it passes behind them) and off the right and bottom edges. Size and position: `--bottom-animation-width`, `--bottom-animation-left` and `--bottom-animation-up` in `style.css`. Speed: `ANIMATION_SPEED` in `script.js`.
 - The curled end of the first render (mirrored and cropped) (`images/bottom-animation-left.mp4`) sits in the bottom left. Size and position: `--left-animation-width`, `--left-animation-left` and `--left-animation-bottom` in `style.css`.
+- Both corner animations are laid out as they look on a full-screen Mac (1440 × 900) and scale with the screen's width, so every screen (half screens, tablets, phones, big monitors) shows the same part of them, cut off at the same place. Their numbers are in pixels on that Mac screen.
 - Site background: `images/site-background.jpg`, faded into black: about 15% opacity in the darker parts, with the brightest parts capped at 10%. Home page only; the detail pages are plain black.
 
 ## Opening intro
