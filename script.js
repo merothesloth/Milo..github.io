@@ -17,7 +17,7 @@ const DETAIL_IMAGES = {
     1: [1, 2, 3, 4, 5, 6, 20, 21],
     2: [1, 4, 8, 9, 10, 11, 12, 14, 17, 19, 22, 27, 29, 30, 31, 33],
     3: [1, 2, 3, 4, 5],
-    4: []
+    4: [1]
 };
 
 /* ======================================================
@@ -106,7 +106,9 @@ const DETAIL_INFO = {
     "3-2":  { title: "Title", text: "" },
     "3-3":  { title: "Title", text: "" },
     "3-4":  { title: "Title", text: "" },
-    "3-5":  { title: "Title", text: "" }
+    "3-5":  { title: "Title", text: "" },
+
+    "4-1":  { title: "Charcoal Still Life", text: "Made on 18x24 paper with charcoal, vine charcoal, eraser, and a smudge tool." }
 };
 
 /* ======================================================

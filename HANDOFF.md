@@ -26,7 +26,7 @@ See `README.md` for how each feature works and which settings control it.
 - Folder logos and any folder animation. The owner is designing these. Until then each folder uses its first image as its cover.
 - Whether the bottom-left animation should move out of the way on phones when About me opens.
 - Hover animations for the four home-page artworks (`HOVER_ANIMATIONS`). The owner makes these.
-- Sketches (artwork 4) has no detail images yet.
+- More Sketches (artwork 4) images, if any. It has one so far: Charcoal Still Life (4-1).
 
 ## Possible clean-up (ask first)
 
