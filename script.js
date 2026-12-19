@@ -17,7 +17,7 @@ const DETAIL_IMAGES = {
     1: [1, 2, 3, 4, 5, 6, 20, 21],
     2: [1, 4, 8, 9, 10, 11, 12, 14, 17, 19, 22, 27, 29, 30, 31, 33],
     3: [1, 2, 3, 4, 5],
-    4: []
+    4: [1]
 };
 
 /* ======================================================
@@ -77,7 +77,7 @@ const DETAIL_FOLDERS = {
 ====================================================== */
 const DETAIL_INFO = {
     "1-1":  { title: "Dark Denim Flower Jeans", text: "Made from a hand-drafted pattern, with movement and comfort in mind. Dark, heavyweight denim with light silk pockets and fold-up hems." },
-    "1-2":  { title: "Linen Floral Breath Shirt", text: "Double collar, bias tape hems, and lightweight linen for, void of armholes, favoring for a unique shoulder hem." },
+    "1-2":  { title: "Linen Floral Breath Shirt", text: "Double collar, bias tape hems, and lightweight linen, void of armholes, favoring a unique shoulder hem." },
     "1-3":  { title: "Garden Jeans", text: "Heavyweight jeans made from recycled blankets, featuring a custom key holder, and long inside hems. Picnic and outdoor pants are upcycled and feature painted back pockets and picnic tablecloth permanently pinned to the front." },
     "1-4":  { title: "Sewn, Painted, Bleached", text: "1st: Fully sewn and designed by me.\n2nd: Found, painted, and cropped.\n3rd: Bleached and cropped." },
     "1-5":  { title: "Dark Flower Cap", text: "Designed fully by me, intricate flower embroidery along the front hem, dark flowers covering the skull, fully lined with magnetic closure." },
@@ -106,7 +106,9 @@ const DETAIL_INFO = {
     "3-2":  { title: "Title", text: "" },
     "3-3":  { title: "Title", text: "" },
     "3-4":  { title: "Title", text: "" },
-    "3-5":  { title: "Title", text: "" }
+    "3-5":  { title: "Title", text: "" },
+
+    "4-1":  { title: "Charcoal Still Life", text: "Made on 18x24 paper with charcoal, vine charcoal, eraser, and a smudge tool." }
 };
 
 /* ======================================================
@@ -118,13 +120,13 @@ const ANIMATION_SPEED = 0.7;
 /* ======================================================
    EDIT HERE: ABOUT ME FADE
    How long About me takes to fade in and out, in seconds.
-   The logo, Collaborators and the four artworks fade out
+   The logo, Cohort and the four artworks fade out
    at the same speed.
 ====================================================== */
 const ABOUT_FADE = 0.8;
 
 /* ======================================================
-   EDIT HERE: COLLABORATORS (top-right dropdown)
+   EDIT HERE: COLLABORATORS (the "Cohort" dropdown, top right)
    One line per link, for example:
    { name: "Friend Name", url: "https://their-site.com" },
 ====================================================== */
@@ -1303,7 +1305,7 @@ document.addEventListener("DOMContentLoaded", () => {
         } else {
             collabMenu.innerHTML = '<li class="collab-empty">Links coming soon</li>';
         }
-        /* Line Collaborators up with the Milo logo: the tops
+        /* Line Cohort up with the Milo logo: the tops
            of its capitals line up with the top of the "M", and
            it is as far from the right edge as the logo is from
            the left. */

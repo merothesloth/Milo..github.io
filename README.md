@@ -31,9 +31,9 @@ The looping animation at the bottom of the front page is `images/bottom-animatio
 
 The site opens on black with `images/intro.gif` full screen. When it finishes, the period fades and un-blurs into a window showing the portfolio, then it zooms into the period until the portfolio fills the screen. Fade and blur: `INTRO_FADE` and `INTRO_BLUR`. Click or press any key to skip. Timing is at the top of `script.js` (`INTRO_GIF_LENGTH`, `INTRO_HOLD`, `INTRO_ZOOM`). If the GIF is replaced, update `INTRO_GIF_LENGTH` and `INTRO_DOT` (where the period is, in % of the GIF).
 
-## Collaborators
+## Cohort
 
-The dropdown in the top right lists `COLLABORATORS` in `script.js`. Add one line per link: `{ name: "Friend Name", url: "https://their-site.com" },`
+The "Cohort" dropdown in the top right lists `COLLABORATORS` in `script.js`. Add one line per link: `{ name: "Friend Name", url: "https://their-site.com" },`
 
 ## Metallic Sigilism view
 
@@ -73,7 +73,7 @@ Set up in `DETAIL_ZINES` in `script.js`. The pages are `images/zine/sewing-01.we
 
 ## About me
 
-Clicking "About me" opens a card laid out like the About me design: the drawing (`images/about-drawing.webp`, light lines on a see-through background, shown 10% bigger than in the design) on the left, and the name, paragraph and links on the right. It fades in (`ABOUT_FADE` in `script.js`, 0.8 seconds) while the logo, Collaborators and the four artworks with their names fade out. Its dark grey tint (the same grey as the design) covers the whole page, with the bottom-left and bottom-right animations on top. The bottom-right animation slides down and to the right at the same speed, just far enough that it doesn't cover any of the text. Click outside it or press Escape to close it; that click only closes it. On phones the drawing sits above the words.
+Clicking "About me" opens a card laid out like the About me design: the drawing (`images/about-drawing.webp`, light lines on a see-through background, shown 10% bigger than in the design) on the left, and the name, paragraph and links on the right. It fades in (`ABOUT_FADE` in `script.js`, 0.8 seconds) while the logo, Cohort and the four artworks with their names fade out. Its dark grey tint (the same grey as the design) covers the whole page, with the bottom-left and bottom-right animations on top. The bottom-right animation slides down and to the right at the same speed, just far enough that it doesn't cover any of the text. Click outside it or press Escape to close it; that click only closes it. On phones the drawing sits above the words.
 
 Edit `ABOUT_ME` in `script.js`:
 - `name`: the heading. Words listed in `greyWords` show in light grey.
