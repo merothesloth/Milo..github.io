@@ -77,7 +77,7 @@ const DETAIL_FOLDERS = {
 ====================================================== */
 const DETAIL_INFO = {
     "1-1":  { title: "Dark Denim Flower Jeans", text: "Made from a hand-drafted pattern, with movement and comfort in mind. Dark, heavyweight denim with light silk pockets and fold-up hems." },
-    "1-2":  { title: "Linen Floral Breath Shirt", text: "Double collar, bias tape hems, and lightweight linen for, void of armholes, favoring for a unique shoulder hem." },
+    "1-2":  { title: "Linen Floral Breath Shirt", text: "Double collar, bias tape hems, and lightweight linen, void of armholes, favoring a unique shoulder hem." },
     "1-3":  { title: "Garden Jeans", text: "Heavyweight jeans made from recycled blankets, featuring a custom key holder, and long inside hems. Picnic and outdoor pants are upcycled and feature painted back pockets and picnic tablecloth permanently pinned to the front." },
     "1-4":  { title: "Sewn, Painted, Bleached", text: "1st: Fully sewn and designed by me.\n2nd: Found, painted, and cropped.\n3rd: Bleached and cropped." },
     "1-5":  { title: "Dark Flower Cap", text: "Designed fully by me, intricate flower embroidery along the front hem, dark flowers covering the skull, fully lined with magnetic closure." },
