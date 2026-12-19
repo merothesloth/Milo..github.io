@@ -118,13 +118,13 @@ const ANIMATION_SPEED = 0.7;
 /* ======================================================
    EDIT HERE: ABOUT ME FADE
    How long About me takes to fade in and out, in seconds.
-   The logo, Collaborators and the four artworks fade out
+   The logo, Cohort and the four artworks fade out
    at the same speed.
 ====================================================== */
 const ABOUT_FADE = 0.8;
 
 /* ======================================================
-   EDIT HERE: COLLABORATORS (top-right dropdown)
+   EDIT HERE: COLLABORATORS (the "Cohort" dropdown, top right)
    One line per link, for example:
    { name: "Friend Name", url: "https://their-site.com" },
 ====================================================== */
@@ -1303,7 +1303,7 @@ document.addEventListener("DOMContentLoaded", () => {
         } else {
             collabMenu.innerHTML = '<li class="collab-empty">Links coming soon</li>';
         }
-        /* Line Collaborators up with the Milo logo: the tops
+        /* Line Cohort up with the Milo logo: the tops
            of its capitals line up with the top of the "M", and
            it is as far from the right edge as the logo is from
            the left. */

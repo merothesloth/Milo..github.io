@@ -5,7 +5,7 @@ Last updated 14 Dec 2026. Everything up to pull request #37 is merged into `main
 ## What's on the site
 
 - **Intro:** a GIF plays, then zooms through the period into the home page.
-- **Home page:** four artworks (Clothing Design, Graphic Design, Sculpture, Sketches), the Collaborators dropdown, About me, the chrome animations at the bottom left and right, and the Metallic Sigilism view.
+- **Home page:** four artworks (Clothing Design, Graphic Design, Sculpture, Sketches), the Cohort dropdown, About me, the chrome animations at the bottom left and right, and the Metallic Sigilism view.
 - **Detail pages:** a plain black background, a grid of images, and an open-photo view with a title and text.
 - **Graphic Design** opens on two folders:
   - **Projects and Zines** is one page you scroll down. Each piece has its title and description on the right, and the piece fills the rest of the screen.
