@@ -14,7 +14,7 @@
    in images/ is used instead, so new uploads still work.
 ====================================================== */
 const DETAIL_IMAGES = {
-    1: [1, 2, 3, 4, 5, 6, 20, 21],
+    1: [1, 2, 3, 4, 5, 6, 20, 21, 22],
     2: [1, 4, 8, 9, 10, 11, 12, 14, 17, 19, 22, 27, 29, 30, 31, 33],
     3: [1, 2, 3, 4, 5],
     4: [1]
@@ -84,10 +84,11 @@ const DETAIL_INFO = {
     "1-6":  { title: "Headwear", text: "1st: An upcycled army cap using paint, metal, and an old quilt.\n2nd: British newsboy cap, made for utility, with a pocket and pen holder, made from patches.\n3rd: Skullcap with embroidery and nature motifs.\n4th: Beanie made from old recycled textiles.\n5th: Conductor hat with metal chain and drawstring closure." },
     "1-20": { title: "Recycled Monk", text: "1st: Quilt hoodie with rope waist drawstring.\n2nd: Hanging belt loop skirt with pleated, sharp-edged fabric." },
     "1-21": { title: "Masked Army Helmet", text: "Made from an old WW2 bag, with hidden zipper pocket, and removable mask, able to be attached to the front or back of the helmet." },
+    "1-22": { title: "Denim Bonnet", text: "Denim exterior, with embroidered initials, and a silk lining." },
 
     "2-1":  { title: "Title", text: "" },
     "2-4":  { title: "Title", text: "" },
-    "2-8":  { title: "Paranoid CD", text: "" },
+    "2-8":  { title: "Paranoid CD", text: "Drawing from themes of the album, reinventing the already existing cover by introducing more literal motifs from the album, as well as using typography and color emblematic of their first 4 albums' recognisable design choices." },
     "2-9":  { title: "Title", text: "" },
     "2-10": { title: "Title", text: "" },
     "2-11": { title: "Title", text: "" },
@@ -97,7 +98,7 @@ const DETAIL_INFO = {
     "2-19": { title: "Title", text: "" },
     "2-22": { title: "Title", text: "" },
     "2-27": { title: "Sewing Zine", text: "One year of sewing progress, outlining some of my favorite projects that highlight who I am as a designer." },
-    "2-29": { title: "Smalls Jazz Club Promotion", text: "" },
+    "2-29": { title: "Smalls Jazz Club Promotion", text: "A poster advertising Smalls Jazz Club in Manhattan, using all original assets, designed purely in Illustrator, drawing colors and symbols from photos of the jazz club itself." },
     "2-30": { title: "Title", text: "" },
     "2-31": { title: "Title", text: "" },
     "2-33": { title: "Title", text: "" },

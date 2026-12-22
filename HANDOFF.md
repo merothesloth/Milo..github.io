@@ -19,7 +19,7 @@ See `README.md` for how each feature works and which settings control it.
 
 ## Waiting on the owner
 
-- Titles and descriptions for the other Graphic Design pieces (`2-…` in `DETAIL_INFO`) and every Sculpture piece (`3-…`). They're still the placeholder "Title". Projects and Zines has its titles; Smalls Jazz Club Promotion (2-29) and Paranoid CD (2-8) still have no description.
+- Titles and descriptions for the other Graphic Design pieces (`2-…` in `DETAIL_INFO`) and every Sculpture piece (`3-…`). They're still the placeholder "Title". Projects and Zines has all its titles and descriptions.
 - Whether the posters should have descriptions at all. Right now Posters shows the image only.
 - Whether files 11 and 22 belong in Posters. They were put there provisionally.
 - Link addresses for Email, Instagram and Resume in `ABOUT_ME`. They're empty now, so they show but can't be clicked.
@@ -36,5 +36,6 @@ See `README.md` for how each feature works and which settings control it.
 
 ## Things worth knowing
 
+- Running `tools/make-web-images.py` also rewrites the Black Sabbath copies (`images/thumb/art2-detail8.jpg` and `images/large/art2-detail8.jpg`). Undo those two with `git checkout` before committing.
 - The Black Sabbath mockup was generated with a Python script. The script and its source images weren't kept, so a change to the mockup means rebuilding it from the front cover, back and disc images.
 - These notes are in the public repo. GitHub Pages also publishes `.md` files as pages, so nothing private belongs in them.
