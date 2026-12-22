@@ -67,9 +67,9 @@ Any other artwork can get folders the same way.
 
 ## Flipbook zines
 
-In Graphic Design > Projects and Zines, the Sewing booklet is the first piece, shown as a book you can flip. Click the right page, the `--->` arrow or the right arrow key to turn forward, and the left page, the `<---` arrow or the left arrow key to go back. The pages underneath poke out very slightly at the outer edges. Each turn is shown in a few still frames like stop motion, with the pages slightly pixelated while they turn.
+In Graphic Design > Projects and Zines, the Sewing booklet (first piece) and the NHS NYC mini zine (last piece) are shown as books you can flip. Each has its own flipbook, so several zines can sit on one page. Click the right page or the `--->` arrow to turn forward, and the left page or the `<---` arrow to go back. The arrow keys turn the zine nearest the middle of the screen. The pages underneath poke out very slightly at the outer edges. Each turn is shown in a few still frames like stop motion, with the pages slightly pixelated while they turn.
 
-Set up in `DETAIL_ZINES` in `script.js`. The pages are `images/zine/sewing-01.webp` to `sewing-12.webp`, each with a small `-pixel` copy that is shown while a page turns. `FLIP_TIME` sets how long a turn takes and `FLIP_FRAMES` how many still frames it is shown in.
+Set up in `DETAIL_ZINES` in `script.js`. The pages are `images/zine/sewing-01.webp` to `sewing-12.webp` and `images/zine/nhs-01.webp` to `nhs-04.webp`, each with a small `-pixel` copy that is shown while a page turns. `FLIP_TIME` sets how long a turn takes and `FLIP_FRAMES` how many still frames it is shown in.
 
 ## About me
 

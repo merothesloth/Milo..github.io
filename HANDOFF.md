@@ -12,6 +12,7 @@ Last updated 14 Dec 2026. Everything up to pull request #37 is merged into `main
     1. The Sewing zine (2-27), a flipbook with stop-motion page turns and slight pixelation while a page turns.
     2. Smalls (2-29).
     3. Black Sabbath (2-8), a CD case mockup opened flat, with light grain on the plastic edges.
+    4. The NHS NYC mini zine (2-34), a 4-page flipbook made from the owner's brochure PDF. Pages: front = left half of the outside, then the inside spread, back = right half of the outside. The white box behind the QR code was turned the brochure's blue.
   - **Posters** shows just the image, centred, with no title or text.
 - **About me:** a card built from the owner's PSD layout. It fades in while the rest of the page fades out.
 
@@ -19,7 +20,7 @@ See `README.md` for how each feature works and which settings control it.
 
 ## Waiting on the owner
 
-- Titles and descriptions for the other Graphic Design pieces (`2-…` in `DETAIL_INFO`) and every Sculpture piece (`3-…`). They're still the placeholder "Title". Projects and Zines has all its titles and descriptions.
+- Titles and descriptions for the other Graphic Design pieces (`2-…` in `DETAIL_INFO`) and every Sculpture piece (`3-…`). They're still the placeholder "Title". Projects and Zines still needs a title and description for the NHS NYC zine (2-34).
 - Whether the posters should have descriptions at all. Right now Posters shows the image only.
 - Whether files 11 and 22 belong in Posters. They were put there provisionally.
 - Link addresses for Email, Instagram and Resume in `ABOUT_ME`. They're empty now, so they show but can't be clicked.
