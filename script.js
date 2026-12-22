@@ -97,7 +97,7 @@ const DETAIL_INFO = {
     "2-19": { title: "Title", text: "" },
     "2-22": { title: "Title", text: "" },
     "2-27": { title: "Sewing Zine", text: "One year of sewing progress, outlining some of my favorite projects that highlight who I am as a designer." },
-    "2-29": { title: "Smalls Jazz Club Promotion", text: "" },
+    "2-29": { title: "Smalls Jazz Club Promotion", text: "A poster advertising Smalls Jazz Club in Manhattan, using all original assets, designed purely in Illustrator, drawing colors and symbols from photos of the jazz club itself." },
     "2-30": { title: "Title", text: "" },
     "2-31": { title: "Title", text: "" },
     "2-33": { title: "Title", text: "" },
