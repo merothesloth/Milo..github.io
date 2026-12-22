@@ -23,7 +23,7 @@ See `README.md` for how each feature works and which settings control it.
 - Titles and descriptions for the other Graphic Design pieces (`2-…` in `DETAIL_INFO`) and every Sculpture piece (`3-…`). They're still the placeholder "Title". The NHS Information Pamphlet (2-34) in Projects and Zines has no description yet.
 - Whether the posters should have descriptions at all. Right now Posters shows the image only.
 - Whether files 11 and 22 belong in Posters. They were put there provisionally.
-- Link addresses for Email, Instagram and Resume in `ABOUT_ME`. They're empty now, so they show but can't be clicked.
+- The Resume link address in `ABOUT_ME`. It's empty now, so it shows but can't be clicked. (Contact and Instagram are done.)
 - Folder logos and any folder animation. The owner is designing these. Until then each folder uses its first image as its cover.
 - Whether the bottom-left animation should move out of the way on phones when About me opens.
 - Hover animations for the four home-page artworks (`HOVER_ANIMATIONS`). The owner makes these.
