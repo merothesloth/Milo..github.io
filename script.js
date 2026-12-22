@@ -87,7 +87,7 @@ const DETAIL_INFO = {
 
     "2-1":  { title: "Title", text: "" },
     "2-4":  { title: "Title", text: "" },
-    "2-8":  { title: "Paranoid CD", text: "" },
+    "2-8":  { title: "Paranoid CD", text: "Drawing from themes of the album, reinventing the already existing cover by introducing more literal motifs from the album, as well as using typography and color emblematic of their first 4 albums' recognisable design choices." },
     "2-9":  { title: "Title", text: "" },
     "2-10": { title: "Title", text: "" },
     "2-11": { title: "Title", text: "" },
