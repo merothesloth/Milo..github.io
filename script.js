@@ -103,7 +103,7 @@ const DETAIL_INFO = {
     "2-30": { title: "Title", text: "" },
     "2-31": { title: "Title", text: "" },
     "2-33": { title: "Title", text: "" },
-    "2-34": { title: "Title", text: "" },
+    "2-34": { title: "NHS Information Pamphlet", text: "" },
 
     "3-1":  { title: "Title", text: "" },
     "3-2":  { title: "Title", text: "" },
