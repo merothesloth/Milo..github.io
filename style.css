@@ -3090,7 +3090,7 @@ body.about-open #bottomAnimation {
     /* Moved left of the design's spot (and slightly past the
        card's edge) so its spikes stay clear of the text. It
        never goes off the screen. */
-    left: max(-5%, calc((100% - 100vw) / 2 + 8px));
+    left: max(0%, calc((100% - 100vw) / 2 + 8px));
     top: 4.67%;
     width: 44.85%;
     height: 95.33%;
@@ -3103,7 +3103,7 @@ body.about-open #bottomAnimation {
 
 #aboutPanel .about-body {
     position: absolute;
-    left: 46%;
+    left: 44%;
     right: 2.6%;
     top: 4.9%;
     bottom: 10%;
