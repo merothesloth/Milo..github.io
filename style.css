@@ -3074,7 +3074,10 @@ body.about-open #bottomAnimation {
     container-type: inline-size;
     width: min(1350px, 92vw, calc((100vh - var(--about-top, 110px) - 16px) * 1416 / 920));
     aspect-ratio: 1416 / 920;
-    overflow: hidden;
+    overflow: visible;
+    /* Crops the drawing at the bottom like the design, but
+       lets it reach past the card's left edge. */
+    clip-path: inset(0 0 0 -100vw);
     pointer-events: auto;
     text-align: left;
 }
@@ -3084,7 +3087,10 @@ body.about-open #bottomAnimation {
    and down from its top-left corner. */
 #aboutPanel .about-drawing {
     position: absolute;
-    left: 4.87%;
+    /* Moved left of the design's spot (and slightly past the
+       card's edge) so its spikes stay clear of the text. It
+       never goes off the screen. */
+    left: max(-5%, calc((100% - 100vw) / 2 + 8px));
     top: 4.67%;
     width: 44.85%;
     height: 95.33%;
@@ -3097,7 +3103,7 @@ body.about-open #bottomAnimation {
 
 #aboutPanel .about-body {
     position: absolute;
-    left: 42%;
+    left: 46%;
     right: 2.6%;
     top: 4.9%;
     bottom: 10%;
@@ -3165,6 +3171,7 @@ body.about-open #bottomAnimation {
         max-height: calc(100dvh - var(--about-top, 110px) - 16px);
         aspect-ratio: auto;
         overflow-y: auto;
+        clip-path: none;
         padding: 0 0 24px;
     }
 
