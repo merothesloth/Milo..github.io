@@ -142,6 +142,9 @@ const ABOUT_FADE = 0.8;
    links: the buttons under the text. Put the address
           between the quotes ("mailto:you@example.com" for
           email). A link left empty shows but can't be clicked.
+          A link with "dropdown" instead of "href" opens a
+          small list under it when clicked (Contact shows the
+          email address, which opens an email when clicked).
    The drawing is images/about-drawing.webp.
 ====================================================== */
 const ABOUT_ME = {
@@ -149,8 +152,8 @@ const ABOUT_ME = {
     greyWords: ["Szenher"],
     text: `New York-based with backgrounds in graphic design, sculpture, and textiles. Practice combines playful design with dark grunge aesthetics, branching into abstract and imaginary concepts. Combining this with an ongoing interest in 3D rendering, VFX, and printmaking, projects are ever-evolving and take many turns away from other traditional physical/digital media.`,
     links: [
-        { label: "Email", href: "" },
-        { label: "Instagram", href: "" },
+        { label: "Contact", dropdown: "milosraimes@gmail.com" },
+        { label: "Instagram", href: "https://www.instagram.com/fresh_jeedy_weedies/" },
         { label: "Resume", href: "" }
     ]
 };
@@ -1422,7 +1425,34 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const links = document.createElement("div");
             links.className = "about-links";
-            ABOUT_ME.links.forEach(({ label, href }) => {
+            ABOUT_ME.links.forEach(({ label, href, dropdown }) => {
+                if (dropdown) {
+                    /* Contact: click to show the email address
+                       under it; click again to hide it. */
+                    const wrap = document.createElement("span");
+                    wrap.className = "about-link-drop";
+                    const toggle = document.createElement("a");
+                    toggle.textContent = label;
+                    toggle.href = "#";
+                    toggle.setAttribute("role", "button");
+                    toggle.setAttribute("aria-expanded", "false");
+                    const list = document.createElement("span");
+                    list.className = "about-dropdown";
+                    list.hidden = true;
+                    const mail = document.createElement("a");
+                    mail.textContent = dropdown;
+                    mail.href = "mailto:" + dropdown;
+                    list.appendChild(mail);
+                    toggle.addEventListener("click", event => {
+                        event.preventDefault();
+                        list.hidden = !list.hidden;
+                        toggle.setAttribute("aria-expanded", String(!list.hidden));
+                        if (aboutPanel.classList.contains("open")) moveChromeForAbout(true);
+                    });
+                    wrap.append(toggle, list);
+                    links.appendChild(wrap);
+                    return;
+                }
                 const a = document.createElement("a");
                 a.textContent = label;
                 if (href) {

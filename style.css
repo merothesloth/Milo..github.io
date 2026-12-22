@@ -3161,6 +3161,35 @@ body.about-open #bottomAnimation {
     opacity: .7;
 }
 
+/* Contact: the email address drops down under it, the same
+   way the Cohort menu opens. */
+#aboutPanel .about-link-drop {
+    position: relative;
+}
+
+#aboutPanel .about-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    margin-top: .6em;
+    white-space: nowrap;
+    animation: about-drop .2s ease;
+}
+
+#aboutPanel .about-dropdown[hidden] {
+    display: none;
+}
+
+#aboutPanel .about-dropdown a {
+    font-size: 1.8cqw;
+}
+
+@keyframes about-drop {
+    from { opacity: 0; transform: translate(-50%, -6px); }
+    to { opacity: 1; transform: translateX(-50%); }
+}
+
 /* Phones: drawing on top, words underneath, scrolls
    if it does not fit. */
 @media (max-width: 700px) {
@@ -3209,6 +3238,23 @@ body.about-open #bottomAnimation {
     #aboutPanel .about-links a {
         font-size: 15px;
     }
+
+    /* Phones: the email address shows under Contact, lined
+       up with its left edge, with room left for it below. */
+    #aboutPanel .about-links {
+        padding-bottom: 34px;
+    }
+
+    #aboutPanel .about-dropdown {
+        left: 0;
+        transform: none;
+        animation-name: about-drop-phone;
+    }
+}
+
+@keyframes about-drop-phone {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: none; }
 }
 
 @media (max-width: 700px) {
