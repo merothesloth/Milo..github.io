@@ -3703,26 +3703,6 @@ body.about-open #bottomAnimation {
 
 
 /* ======================================================
-   CLICK DOTS
-   The tiny dots that pop off the cursor on a click.
-   Settings: CLICK_DOTS in script.js.
-====================================================== */
-#clickDots {
-    position: fixed;
-    inset: 0;
-    z-index: 100000;
-    pointer-events: none;
-    overflow: hidden;
-}
-
-#clickDots .click-dot {
-    position: absolute;
-    display: block;
-    image-rendering: pixelated;
-}
-
-
-/* ======================================================
    "COPIED TO CLIPBOARD"
    Flashes in the top left (where the logo is, which is
    faded out while About me is open), then fades away.

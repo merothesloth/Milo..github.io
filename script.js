@@ -115,26 +115,6 @@ const DETAIL_INFO = {
 };
 
 /* ======================================================
-   EDIT HERE: CLICK DOTS
-   A few tiny whitish-grey pixels pop off the cursor
-   wherever you click.
-   count:    how many dots per click.
-   size:     each dot's size, in pixels.
-   distance: how far they fly, in pixels (each dot goes a
-             random amount between half this and this).
-   time:     how long they last, in ms (lower = quicker).
-   colors:   picked at random for each dot.
-   Set count to 0 to turn the effect off.
-====================================================== */
-const CLICK_DOTS = {
-    count: 6,
-    size: 2,
-    distance: 16,
-    time: 260,
-    colors: ["#e6e6e6", "#cfcfcf", "#b8b8b8"]
-};
-
-/* ======================================================
    EDIT HERE: ANIMATION SPEED
    1 = normal speed, 0.7 = 30% slower, 0.5 = half speed.
 ====================================================== */
@@ -283,40 +263,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     copiedNote.addEventListener("animationend", () => copiedNote.classList.remove("show"));
 
-    /* --------------------------------------------------
-       CLICK DOTS (CLICK_DOTS)
-       On every click or tap, a few tiny square dots shoot
-       out from the pointer and fade away.
-    -------------------------------------------------- */
-    const clickDotLayer = document.createElement("div");
-    clickDotLayer.id = "clickDots";
-    clickDotLayer.setAttribute("aria-hidden", "true");
-    document.body.appendChild(clickDotLayer);
-
-    document.addEventListener("pointerdown", event => {
-        if (reduceMotion || !CLICK_DOTS.count || !clickDotLayer.animate) return;
-        for (let i = 0; i < CLICK_DOTS.count; i += 1) {
-            const dot = document.createElement("span");
-            dot.className = "click-dot";
-            dot.style.left = event.clientX + "px";
-            dot.style.top = event.clientY + "px";
-            dot.style.width = dot.style.height = CLICK_DOTS.size + "px";
-            dot.style.background = CLICK_DOTS.colors[Math.floor(Math.random() * CLICK_DOTS.colors.length)];
-            clickDotLayer.appendChild(dot);
-
-            /* Spread evenly around the pointer, with a little
-               randomness so no two clicks look the same. */
-            const angle = (i / CLICK_DOTS.count) * Math.PI * 2 + Math.random() * 0.8;
-            const reach = CLICK_DOTS.distance * (0.5 + Math.random() * 0.5);
-            const x = Math.round(Math.cos(angle) * reach);
-            const y = Math.round(Math.sin(angle) * reach);
-            dot.animate([
-                { transform: "translate(-50%, -50%)", opacity: 1 },
-                { transform: `translate(calc(-50% + ${x * 0.7}px), calc(-50% + ${y * 0.7}px))`, opacity: 1, offset: 0.45 },
-                { transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`, opacity: 0 }
-            ], { duration: CLICK_DOTS.time, easing: "cubic-bezier(.2,.7,.3,1)" }).onfinish = () => dot.remove();
-        }
-    }, { passive: true });
 
     let artworkOpen = false;
     let focusOpen = false;
