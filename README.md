@@ -78,4 +78,4 @@ Clicking "About me" opens a card laid out like the About me design: the drawing 
 Edit `ABOUT_ME` in `script.js`:
 - `name`: the heading. Words listed in `greyWords` show in light grey.
 - `text`: the paragraph.
-- `links`: Contact, Instagram and Resume. Put each address in `href`. Empty links show but can't be clicked. Contact uses `dropdown` instead: clicking it shows the email address underneath (milosraimes@gmail.com), and clicking the address opens a new email. Instagram opens the Instagram page in a new tab.
+- `links`: Contact, Instagram and Resume. Put each address in `href`. Empty links show but can't be clicked. Contact uses `dropdown` instead: clicking it shows the email address underneath (milosraimes@gmail.com), and clicking the address copies it, with "Copied to clipboard" flashing in the top left in the pixel font. Instagram opens the Instagram page in a new tab.

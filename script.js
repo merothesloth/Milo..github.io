@@ -144,7 +144,8 @@ const ABOUT_FADE = 0.8;
           email). A link left empty shows but can't be clicked.
           A link with "dropdown" instead of "href" opens a
           small list under it when clicked (Contact shows the
-          email address, which opens an email when clicked).
+          email address; clicking the address copies it and
+          "Copied to clipboard" flashes in the top left).
    The drawing is images/about-drawing.webp.
 ====================================================== */
 const ABOUT_ME = {
@@ -224,6 +225,44 @@ document.addEventListener("DOMContentLoaded", () => {
     const introGif = document.querySelector("#introGif");
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    /* --------------------------------------------------
+       COPY TO CLIPBOARD
+       copyText() copies a piece of text; flashCopied()
+       flashes "Copied to clipboard" in the top left in the
+       pixel font, then fades it out.
+    -------------------------------------------------- */
+    function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+            return navigator.clipboard.writeText(text).catch(() => copyTextOldWay(text));
+        }
+        return Promise.resolve(copyTextOldWay(text));
+    }
+    function copyTextOldWay(text) {
+        const field = document.createElement("textarea");
+        field.value = text;
+        field.setAttribute("readonly", "");
+        field.style.position = "fixed";
+        field.style.opacity = "0";
+        document.body.appendChild(field);
+        field.select();
+        try { document.execCommand("copy"); } catch (error) { /* nothing more to try */ }
+        field.remove();
+    }
+    const copiedNote = document.createElement("div");
+    copiedNote.id = "copiedNote";
+    copiedNote.setAttribute("role", "status");
+    copiedNote.textContent = "Copied to clipboard";
+    document.body.appendChild(copiedNote);
+    function flashCopied() {
+        copiedNote.classList.remove("show");
+        void copiedNote.offsetWidth;
+        copiedNote.classList.add("show");
+        clearTimeout(flashCopied.timer);
+        flashCopied.timer = setTimeout(() => copiedNote.classList.remove("show"), 1400);
+    }
+    copiedNote.addEventListener("animationend", () => copiedNote.classList.remove("show"));
+
 
     let artworkOpen = false;
     let focusOpen = false;
@@ -1442,6 +1481,13 @@ document.addEventListener("DOMContentLoaded", () => {
                     const mail = document.createElement("a");
                     mail.textContent = dropdown;
                     mail.href = "mailto:" + dropdown;
+                    mail.title = "Copy to clipboard";
+                    /* Clicking the address copies it instead of
+                       opening an email app. */
+                    mail.addEventListener("click", event => {
+                        event.preventDefault();
+                        copyText(dropdown).then(() => flashCopied());
+                    });
                     list.appendChild(mail);
                     toggle.addEventListener("click", event => {
                         event.preventDefault();
