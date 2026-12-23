@@ -3700,3 +3700,61 @@ body.about-open #bottomAnimation {
         --zine-width: 100cqw;
     }
 }
+
+
+/* ======================================================
+   CLICK DOTS
+   The tiny dots that pop off the cursor on a click.
+   Settings: CLICK_DOTS in script.js.
+====================================================== */
+#clickDots {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+#clickDots .click-dot {
+    position: absolute;
+    display: block;
+    image-rendering: pixelated;
+}
+
+
+/* ======================================================
+   "COPIED TO CLIPBOARD"
+   Flashes in the top left (where the logo is, which is
+   faded out while About me is open), then fades away.
+   Shown when the email address is clicked.
+====================================================== */
+#copiedNote {
+    position: fixed;
+    top: 40px;
+    left: 24px;
+    z-index: 100001;
+    color: #e6e6e6;
+    font-family: "argent-pixel-cf", monospace;
+    font-size: 16px;
+    letter-spacing: .02em;
+    pointer-events: none;
+    opacity: 0;
+}
+
+#copiedNote.show {
+    animation: copied-flash 1.4s ease-out;
+}
+
+@keyframes copied-flash {
+    0% { opacity: 0; }
+    5% { opacity: 1; }
+    45% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #copiedNote.show {
+        animation: none;
+        opacity: 1;
+    }
+}
